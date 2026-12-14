@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "LiRod SolarPower Pro",
+  "short_name": "LiRod SolarPro",
+  "description": "Solar installation engineering and business management by LiRod Solar Power.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7f5",
+  "theme_color": "#102d3a",
+  "orientation": "portrait",
+  "icons": [
+    {"src":"lirod-logo.png","sizes":"any","type":"image/png","purpose":"any"}
+  ]
+}

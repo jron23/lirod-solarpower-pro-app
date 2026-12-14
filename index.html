@@ -1,30 +1,91 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#102D3A">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="LiRod SolarPower Pro">
-  <title>LiRod SolarPower Pro</title>
-  <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="assets/css/style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102d3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LiRod SolarPower Pro">
+<meta name="description" content="Solar installation engineering and business management by LiRod Solar Power.">
+<title>LiRod SolarPower Pro</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="lirod-logo.png">
+<link rel="apple-touch-icon" href="lirod-logo.png">
+<link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-  <header class="app-header">
-    <h1>☀️ LiRod SolarPower Pro</h1>
-    <p>Solar Installation Management System</p>
-  </header>
-
-  <main id="app">
-    <section class="welcome">
-      <h2>Welcome to LiRod SolarPower Pro</h2>
-      <p>Your solar engineering and business management platform.</p>
-      <p class="status">APP-002 | Development preparation</p>
-    </section>
-  </main>
-
-  <script src="assets/js/app.js"></script>
-</body>
-</html>
+<div class="app-shell">
+<header class="topbar">
+<button class="icon-button" id="menuToggle" aria-label="Open navigation">☰</button>
+<a class="brand" href="#dashboard"><img src="lirod-logo.png" alt="LiRod SolarPower Pro"><span><strong>LiRod</strong><small>SolarPower Pro</small></span></a>
+<span class="connection" id="connectionStatus">● Online</span>
+</header>
+<aside class="sidebar" id="sidebar">
+<div class="nav-label">WORKSPACE</div>
+<button class="nav-item active" data-view="dashboard">▦ Dashboard</button>
+<button class="nav-item" data-view="designer">☀ PV System Designer</button>
+<button class="nav-item" data-view="calculator">⌗ Solar Calculator</button>
+<button class="nav-item" data-view="projects">▤ Projects & Customers</button>
+<button class="nav-item" data-view="catalog">▥ Philippine PV Catalog</button>
+<button class="nav-item" data-view="bom">☷ Bill of Materials</button>
+<div class="nav-label business-label">BUSINESS MANAGEMENT</div>
+<button class="nav-item" data-view="quotation">₱ Quotations</button>
+<button class="nav-item" data-view="inventory">▣ Inventory & Suppliers</button>
+<button class="nav-item" data-view="finance">◫ Finance</button>
+<button class="nav-item" data-view="service">⚙ Maintenance & Warranty</button>
+<div class="sidebar-foot">● APP-002 · Phase 4 Development</div>
+</aside>
+<main class="main-content">
+<section class="view active" id="view-dashboard">
+<div class="page-heading"><div><p class="eyebrow">LIROD SOLAR POWER</p><h1>Dashboard</h1><p class="muted">Your solar installation workspace.</p></div><button class="primary" data-go="projects">＋ New Project</button></div>
+<div class="hero"><div><span class="hero-kicker">POWER YOUR HOME. SAVE MORE. GO SOLAR!</span><h2>Build smarter solar projects.</h2><p>Plan systems, estimate materials, and manage installation work in one place.</p><button class="light" data-go="designer">Open PV System Designer →</button></div><div class="sun-art">☀</div></div>
+<div class="stats">
+<article><small>Saved Projects</small><strong id="projectCount">0</strong><span>Stored on this device</span></article>
+<article><small>Estimated PV Capacity</small><strong id="capacityTotal">0 kW</strong><span>From saved projects</span></article>
+<article><small>Quick Calculator</small><strong>Ready</strong><span>Works offline</span></article>
+</div>
+<div class="section-title"><div><h2>Quick tools</h2><p class="muted">Common installation tasks.</p></div></div>
+<div class="tools">
+<button data-go="calculator"><b>⌗</b><strong>Solar Calculator</strong><small>Estimate PV array size</small></button>
+<button data-go="projects"><b>＋</b><strong>New Project</strong><small>Save customer details</small></button>
+<button data-go="catalog"><b>▥</b><strong>PV Catalog</strong><small>Equipment references</small></button>
+<button data-go="bom"><b>☷</b><strong>Bill of Materials</strong><small>Prepare material lists</small></button>
+</div>
+<div class="section-title"><div><h2>Recent projects</h2><p class="muted">Saved on this device.</p></div><button class="link-button" data-go="projects">View all →</button></div>
+<div class="records" id="recentProjects"><p class="empty">No projects yet. Create your first customer project.</p></div>
+</section>
+<section class="view" id="view-calculator">
+<div class="page-heading"><div><p class="eyebrow">ENGINEERING TOOLS</p><h1>Solar Calculator</h1><p class="muted">Quick preliminary PV sizing estimate.</p></div></div>
+<div class="panel calculator">
+<div class="fields">
+<label>Daily energy consumption (kWh/day)<input id="dailyKwh" type="number" min="0" step=".1" value="15"></label>
+<label>Peak sun hours (hours/day)<input id="sunHours" type="number" min=".1" step=".1" value="4.5"></label>
+<label>System derating factor (0.50–1.00)<input id="derating" type="number" min=".5" max="1" step=".01" value=".8"></label>
+<label>Panel rating (watts)<input id="panelWatts" type="number" min="1" value="550"></label>
+</div>
+<button class="primary" id="calculateButton">Calculate PV Array</button>
+<div class="result" id="calcResult"><small>ESTIMATED PV ARRAY</small><strong>— kWp</strong><p>Enter values and calculate.</p></div>
+<p class="note">Preliminary estimate only. Final design must verify site conditions, load profile, inverter limits, module string voltage/current, battery requirements, protection, cable sizing, and applicable Philippine electrical requirements.</p>
+</div>
+</section>
+<section class="view" id="view-projects">
+<div class="page-heading"><div><p class="eyebrow">CUSTOMER MANAGEMENT</p><h1>Projects & Customers</h1><p class="muted">Create and manage local project records.</p></div></div>
+<div class="panel"><h2>New project</h2><form id="projectForm">
+<label>Customer / Project name<input id="customerName" required maxlength="80" placeholder="e.g. Juan Dela Cruz - Residential"></label>
+<div class="fields"><label>Location<input id="projectLocation" placeholder="e.g. Lemery, Batangas"></label><label>Estimated system size (kW)<input id="projectKw" type="number" min="0" step=".01" placeholder="e.g. 6"></label></div>
+<label>Notes<textarea id="projectNotes" rows="3" placeholder="Site survey notes, load requirements, preferred equipment..."></textarea></label>
+<button class="primary" type="submit">Save Project</button></form></div>
+<div class="section-title"><div><h2>All projects</h2><p class="muted">Saved locally in this browser.</p></div></div><div class="records" id="allProjects"><p class="empty">No saved projects.</p></div>
+</section>
+<section class="view" id="view-designer"><div class="page-heading"><div><p class="eyebrow">SYSTEM ENGINEERING</p><h1>PV System Designer</h1><p class="muted">Design workspace foundation.</p></div></div><div class="panel"><h2>PV design workspace</h2><p>Array, inverter, battery, and string design tools are planned for the next development milestone. Use the Solar Calculator for a preliminary array estimate meanwhile.</p><button class="primary" data-go="calculator">Open Solar Calculator</button></div></section>
+<section class="view" id="view-catalog"><div class="page-heading"><div><p class="eyebrow">PHILIPPINE MARKET</p><h1>Philippine PV Catalog</h1><p class="muted">Equipment reference library foundation.</p></div></div><div class="panel"><h2>Philippine PV Reference Library</h2><p>The catalog will support solar panels, inverters, batteries, mounting systems, protection devices, cables, and accessories, with supplier references and source dates. Live supplier pricing must be verified before quotation.</p><p class="note">No equipment prices are assumed in this initial build.</p></div></section>
+<section class="view" id="view-bom"><div class="page-heading"><div><p class="eyebrow">MATERIAL PLANNING</p><h1>Bill of Materials</h1><p class="muted">BOM module foundation.</p></div></div><div class="panel"><h2>Project BOM</h2><p>Material takeoff and costing will connect to the PV System Designer and Philippine PV Catalog in a later milestone.</p></div></section>
+<section class="view" id="view-quotation"><div class="page-heading"><div><p class="eyebrow">SALES</p><h1>Quotations</h1><p class="muted">Quotation and PDF module foundation.</p></div></div><div class="panel"><h2>Professional quotations</h2><p>Quotation templates, equipment markup, labor, transportation, terms, and PDF export will be implemented in a later milestone.</p></div></section>
+<section class="view" id="view-inventory"><div class="page-heading"><div><p class="eyebrow">OPERATIONS</p><h1>Inventory & Suppliers</h1><p class="muted">Stock and supplier module foundation.</p></div></div><div class="panel"><h2>Inventory workspace</h2><p>Inventory records, supplier directory, stock movements, and reorder levels are planned for a later milestone.</p></div></section>
+<section class="view" id="view-finance"><div class="page-heading"><div><p class="eyebrow">BUSINESS</p><h1>Finance</h1><p class="muted">Financial dashboard foundation.</p></div></div><div class="panel"><h2>Financial overview</h2><p>Project costs, payments, expenses, revenue, and profitability reporting will be connected after quotation and project costing are implemented.</p></div></section>
+<section class="view" id="view-service"><div class="page-heading"><div><p class="eyebrow">AFTER-SALES</p><h1>Maintenance & Warranty</h1><p class="muted">Service management foundation.</p></div></div><div class="panel"><h2>Service records</h2><p>Commissioning, maintenance schedules, warranty coverage, and service history are planned for a later milestone.</p></div></section>
+<footer>LiRod SolarPower Pro · APP-002 · Local-first development build</footer>
+</main></div>
+<script src="assets/js/app.js"></script>
+</body></html>
