@@ -178,7 +178,21 @@ const catalog = [
             <strong>${escapeHTML(item.name)}</strong>
             <p>${escapeHTML(item.description)}</p>
             <small>Unit: ${escapeHTML(item.unit)}</small>
-            <p class="note">Supplier price: Not verified</p>
+            ${(() => {
+  const reference = saved.find(ref =>
+    String(ref.name || "").trim().toLowerCase() ===
+      String(item.name || "").trim().toLowerCase() &&
+    String(ref.category || "").trim().toLowerCase() ===
+      String(item.category || "").trim().toLowerCase() &&
+    ref.price !== null &&
+    Number.isFinite(Number(ref.price)) &&
+    Number(ref.price) > 0
+  );
+
+  return reference
+    ? `<p class="note">Supplier price: ₱${Number(reference.price).toLocaleString("en-PH", {minimumFractionDigits: 2})} — ${escapeHTML(reference.supplier || "Supplier not specified")}</p>`
+    : `<p class="note">Supplier price: Not verified</p>`;
+})()}
 <button class="primary" type="button"
   data-add-bom="${escapeHTML(item.name)}"
   data-category="${escapeHTML(item.category)}"
