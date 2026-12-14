@@ -208,7 +208,7 @@
 
         updateTotals();
       });
-    });
+  });
 
     $("bomItems").querySelectorAll("[data-remove]").forEach(button => {
       button.addEventListener("click", () => {
