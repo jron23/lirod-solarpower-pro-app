@@ -2,7 +2,27 @@
 (() => {
   "use strict";
 
-  const catalog = window.LiRodPVCatalog || [];
+  
+const catalog = [
+  {category:"Solar Panels",name:"Monocrystalline PV Module",description:"Solar photovoltaic panel. Verify wattage, Voc, Vmp, Isc and datasheet.",unit:"pcs"},
+  {category:"Hybrid Inverters",name:"Hybrid Solar Inverter",description:"Hybrid inverter. Verify rated power, battery voltage and MPPT limits.",unit:"unit"},
+  {category:"Grid Inverters",name:"Grid-Tie Solar Inverter",description:"Grid-connected inverter. Verify AC output and grid requirements.",unit:"unit"},
+  {category:"Off-Grid Inverters",name:"Off-Grid Solar Inverter",description:"Standalone inverter. Verify output rating and battery compatibility.",unit:"unit"},
+  {category:"Battery Storage",name:"LiFePO4 Battery",description:"Lithium iron phosphate battery. Verify nominal voltage, capacity and BMS.",unit:"unit"},
+  {category:"Mounting Systems",name:"PV Mounting Rail",description:"Solar panel mounting rail. Verify roof type and structural requirements.",unit:"length"},
+  {category:"Mounting Systems",name:"Roof Mounting Accessories",description:"Roof hooks, clamps, brackets and fasteners.",unit:"set"},
+  {category:"DC Protection",name:"DC Circuit Breaker",description:"DC-rated protective device. Verify voltage and current ratings.",unit:"pcs"},
+  {category:"DC Protection",name:"DC Surge Protection Device",description:"PV DC surge protective device. Verify protection type and voltage.",unit:"pcs"},
+  {category:"AC Protection",name:"AC Circuit Breaker",description:"AC protective breaker. Verify poles, current and breaking capacity.",unit:"pcs"},
+  {category:"AC Protection",name:"AC Surge Protection Device",description:"AC surge protective device. Verify system voltage and type.",unit:"pcs"},
+  {category:"PV Cables",name:"Solar DC Cable",description:"PV-rated DC cable. Verify conductor size, insulation and route length.",unit:"meter"},
+  {category:"AC Cables",name:"AC Power Cable",description:"AC cable. Verify conductor size, installation method and load.",unit:"meter"},
+  {category:"Grounding",name:"Grounding Cable",description:"Protective earthing conductor. Verify required conductor size.",unit:"meter"},
+  {category:"Grounding",name:"Grounding Accessories",description:"Ground rods, lugs, clamps and bonding accessories.",unit:"lot"},
+  {category:"PV Connectors",name:"MC4-Compatible PV Connector",description:"PV DC connector. Verify manufacturer compatibility and ratings.",unit:"pair"},
+  {category:"Conduits",name:"Electrical Conduit and Fittings",description:"Conduit, bends, connectors and fittings for cable protection.",unit:"lot"}
+];
+
   const view = document.getElementById("view-catalog");
 
   if (!view) return;
