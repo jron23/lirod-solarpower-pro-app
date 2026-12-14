@@ -179,12 +179,45 @@ const catalog = [
             <p>${escapeHTML(item.description)}</p>
             <small>Unit: ${escapeHTML(item.unit)}</small>
             <p class="note">Supplier price: Not verified</p>
+<button class="primary" type="button"
+  data-add-bom="${escapeHTML(item.name)}"
+  data-category="${escapeHTML(item.category)}"
+  data-description="${escapeHTML(item.description)}"
+  data-unit="${escapeHTML(item.unit)}">
+  + Add to BOM
+</button>
           </div>
         </article>
       `).join("")
       : '<p class="empty">No matching equipment found.</p>';
   }
+$("catalogResults").addEventListener("click", event => {
+  const button = event.target.closest("[data-add-bom]");
+  if (!button) return;
 
+  const item = {
+    name: button.dataset.addBom,
+    category: button.dataset.category,
+    description: button.dataset.description,
+    quantity: 1,
+    unit: button.dataset.unit || "pcs",
+    price: 0
+  };
+
+  const key = "lirodSolarPowerPro.bomCatalogQueue.v1";
+
+  try {
+    const queue = JSON.parse(localStorage.getItem(key) || "[]");
+    queue.push(item);
+    localStorage.setItem(key, JSON.stringify(queue));
+
+    button.textContent = "Added to BOM";
+    button.disabled = true;
+    alert("Equipment added to BOM queue. Open Bill of Materials and load your PV design.");
+  } catch {
+    alert("Unable to save equipment.");
+  }
+});
   function renderSaved() {
     $("savedCatalog").innerHTML = saved.length
       ? saved.map((item, index) => `
