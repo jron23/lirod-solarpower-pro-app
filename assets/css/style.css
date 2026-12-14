@@ -419,4 +419,32 @@ footer {
   .project-row button { grid-column: 2; grid-row: 1/3; }
   .connection { font-size: 9px; }
   https://github.com/jron23/lirod-solarpower-pro-app/blob/main/assets/css/style.css?utm_source=chatgpt.com
+
+/* MOBILE DASHBOARD HERO FIX */
+@media (max-width: 680px) {
+  .hero {
+    isolation: isolate;
+  }
+
+  .hero > div:first-child {
+    max-width: 100%;
+    z-index: 2;
+  }
+
+  .hero h2,
+  .hero p {
+    max-width: 100%;
+  }
+
+  .sun-art {
+    right: -28px;
+    top: auto;
+    bottom: -42px;
+    font-size: 132px;
+    opacity: 0.16;
+    z-index: 1;
+    pointer-events: none;
+  }
+}
+
 }
