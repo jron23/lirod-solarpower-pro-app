@@ -1,5 +1,5 @@
 
-const CACHE = "lirod-solarpower-pro-app-002-v6";
+const CACHE = "lirod-solarpower-pro-app-002-v7";
 
 const SHELL = [
   "./",
@@ -8,6 +8,7 @@ const SHELL = [
   "./assets/css/style.css",
   "./assets/js/app.js",
   "./assets/js/designer.js",
+  "./assets/js/catalog.js",
   "./assets/js/bom.js",
   "./lirod-logo.png"
 ];
@@ -36,20 +37,19 @@ self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
 
   event.respondWith(
-    caches.match(event.request)
-      .then(cached => {
-        if (cached) return cached;
+    caches.match(event.request).then(cached => {
+      if (cached) return cached;
 
-        return fetch(event.request)
-          .then(response => {
-            if (response.ok) {
-              const copy = response.clone();
-              caches.open(CACHE)
-                .then(cache => cache.put(event.request, copy));
-            }
-            return response;
-          })
-          .catch(() => caches.match("./index.html"));
-      })
+      return fetch(event.request)
+        .then(response => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE)
+              .then(cache => cache.put(event.request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match("./index.html"));
+    })
   );
 });
