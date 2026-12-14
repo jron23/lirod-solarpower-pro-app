@@ -20,7 +20,7 @@ body {
 }
 
 .topbar {
-  height: 70px;
+  min-height: 70px;
   background: var(--navy);
   color: white;
   display: flex;
@@ -38,6 +38,7 @@ body {
   gap: 10px;
   color: white;
   text-decoration: none;
+  min-width: 0;
 }
 
 .brand img {
@@ -46,6 +47,7 @@ body {
   object-fit: contain;
   background: white;
   border-radius: 9px;
+  flex: 0 0 auto;
 }
 
 .brand span {
@@ -59,6 +61,7 @@ body {
 
 .connection {
   margin-left: auto;
+  flex: 0 0 auto;
   font-size: 11px;
   color: #d7e9df;
 }
@@ -74,6 +77,7 @@ body {
   display: flex;
   flex-direction: column;
   z-index: 15;
+  overflow-y: auto;
 }
 
 .nav-label {
@@ -151,7 +155,8 @@ body {
   margin: 0;
 }
 
-.primary, .light {
+.primary,
+.light {
   border: 0;
   border-radius: 8px;
   padding: 12px 16px;
@@ -160,8 +165,16 @@ body {
   cursor: pointer;
 }
 
-.primary { background: var(--green); color: white; }
-.light { background: var(--lime); color: var(--navy); margin-top: 10px; }
+.primary {
+  background: var(--green);
+  color: white;
+}
+
+.light {
+  background: var(--lime);
+  color: var(--navy);
+  margin-top: 10px;
+}
 
 .hero {
   min-height: 220px;
@@ -176,27 +189,29 @@ body {
 }
 
 .hero > div:first-child {
-  max-width: 570px;
+  width: 100%;
+  max-width: 650px;
   position: relative;
   z-index: 1;
 }
 
 .hero-kicker {
+  display: block;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: .14em;
   color: var(--lime);
 }
 
-.hero h2 { font-size: 29px; margin: 12px 0 7px; }
-.hero p { font-size: 13px; color: #d3e3dd; line-height: 1.5; }
+.hero h2 {
+  font-size: 29px;
+  margin: 12px 0 7px;
+}
 
-.sun-art {
-  position: absolute;
-  right: 8%;
-  top: -55px;
-  font-size: 260px;
-  color: #ffffff0d;
+.hero p {
+  font-size: 13px;
+  color: #d3e3dd;
+  line-height: 1.5;
 }
 
 .stats {
@@ -206,7 +221,9 @@ body {
   margin: 18px 0 27px;
 }
 
-.stats article, .panel, .records {
+.stats article,
+.panel,
+.records {
   background: white;
   border: 1px solid var(--line);
   border-radius: 13px;
@@ -220,12 +237,16 @@ body {
   gap: 5px;
 }
 
-.stats small, .stats span {
+.stats small,
+.stats span {
   font-size: 10px;
   color: var(--muted);
 }
 
-.stats strong { font-size: 23px; color: var(--navy); }
+.stats strong {
+  font-size: 23px;
+  color: var(--navy);
+}
 
 .section-title {
   display: flex;
@@ -234,7 +255,8 @@ body {
   margin: 24px 0 12px;
 }
 
-.section-title h2, .panel h2 {
+.section-title h2,
+.panel h2 {
   font-size: 17px;
   margin: 0 0 5px;
   color: var(--navy);
@@ -281,8 +303,16 @@ body {
   font-size: 12px;
 }
 
-.panel { padding: 22px; margin-bottom: 18px; }
-.panel p { font-size: 13px; line-height: 1.6; color: #66777d; }
+.panel {
+  padding: 22px;
+  margin-bottom: 18px;
+}
+
+.panel p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #66777d;
+}
 
 .fields {
   display: grid;
@@ -301,7 +331,8 @@ label {
   margin-bottom: 13px;
 }
 
-input, textarea {
+input,
+textarea {
   width: 100%;
   border: 1px solid #d8e2df;
   border-radius: 8px;
@@ -312,7 +343,10 @@ input, textarea {
   background: white;
 }
 
-input:focus, textarea:focus { outline: 2px solid var(--lime); }
+input:focus,
+textarea:focus {
+  outline: 2px solid var(--lime);
+}
 
 .result {
   background: #edf5ee;
@@ -376,16 +410,22 @@ footer {
 
 .icon-button { display: none; }
 
-@media(max-width:950px) {
+@media (max-width: 950px) {
   .sidebar { width: 215px; }
   .main-content { margin-left: 215px; padding: 22px; }
   .tools { grid-template-columns: repeat(2, 1fr); }
 }
 
-@media(max-width:680px) {
-  .topbar { height: 64px; padding: 8px 13px; }
+@media (max-width: 680px) {
+  .topbar {
+    min-height: 64px;
+    height: 64px;
+    padding: 8px 13px;
+  }
+
   .icon-button {
     display: block;
+    flex: 0 0 auto;
     background: #ffffff15;
     border: 1px solid #ffffff30;
     color: white;
@@ -393,80 +433,84 @@ footer {
     padding: 7px 11px;
     font-size: 19px;
   }
+
   .brand img { width: 40px; height: 40px; }
+  .brand strong { font-size: 15px; }
+  .brand small { font-size: 10px; }
+
   .sidebar {
     top: 64px;
-    width: 265px;
+    width: min(265px, 84vw);
     transform: translateX(-110%);
     transition: transform .2s;
     box-shadow: 10px 0 25px #102d3a22;
   }
+
   .sidebar.open { transform: translateX(0); }
-  .main-content { margin: 0; padding: 20px 14px 30px; }
-  .page-heading { align-items: flex-start; flex-direction: column; }
+
+  .main-content {
+    margin: 0;
+    padding: 20px 14px 30px;
+  }
+
+  .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
   .page-heading h1 { font-size: 25px; }
-  .hero { padding: 23px 19px; min-height: 230px; }
-  .hero h2 { font-size: 24px; }
-  .sun-art { right: -15%; top: 15px; font-size: 180px; }
-  .stats { grid-template-columns: 1fr; gap: 9px; }
+
+  .hero {
+    display: block;
+    min-height: 0;
+    padding: 23px 19px;
+  }
+
+  .hero > div:first-child {
+    width: 100%;
+    max-width: none;
+  }
+
+  .hero-kicker {
+    font-size: 9px;
+    line-height: 1.6;
+  }
+
+  .hero h2 {
+    font-size: 24px;
+    line-height: 1.18;
+    overflow-wrap: anywhere;
+  }
+
+  .hero p {
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  .hero .light {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .stats {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
   .stats article { padding: 13px; }
-  .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+
+  .tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
   .tools button { padding: 13px; }
   .fields { grid-template-columns: 1fr; }
   .panel { padding: 17px; }
+
   .project-row { grid-template-columns: 1fr auto; }
   .project-row small { grid-column: 1; }
-  .project-row button { grid-column: 2; grid-row: 1/3; }
+  .project-row button { grid-column: 2; grid-row: 1 / 3; }
+
   .connection { font-size: 9px; }
-  https://github.com/jron23/lirod-solarpower-pro-app/blob/main/assets/css/style.css?utm_source=chatgpt.com
-
-/* MOBILE DASHBOARD HERO FIX */
-@media (max-width: 680px) {
-  .hero {
-    isolation: isolate;
-  }
-
-  .hero > div:first-child {
-    max-width: 100%;
-    z-index: 2;
-  }
-
-  .hero h2,
-  .hero p {
-    max-width: 100%;
-  }
-
-  .sun-art {
-    right: -28px;
-    top: auto;
-    bottom: -42px;
-    font-size: 132px;
-    opacity: 0.16;
-    z-index: 1;
-    pointer-events: none;
-  }
-  
-/* FINAL MOBILE HERO TEXT FIX */
-@media (max-width: 680px) {
-  .hero {
-    overflow: hidden;
-  }
-
-  .hero > div:first-child {
-    position: relative;
-    z-index: 5;
-    max-width: 100%;
-  }
-
-  .hero h2,
-  .hero p {
-    max-width: 100%;
-  }
-
-  .sun-art {
-    display: none !important;
-  }
 }
-
-}
-
