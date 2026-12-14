@@ -445,5 +445,28 @@ footer {
     z-index: 1;
     pointer-events: none;
   }
+  
+/* FINAL MOBILE HERO TEXT FIX */
+@media (max-width: 680px) {
+  .hero {
+    overflow: hidden;
+  }
+
+  .hero > div:first-child {
+    position: relative;
+    z-index: 5;
+    max-width: 100%;
+  }
+
+  .hero h2,
+  .hero p {
+    max-width: 100%;
+  }
+
+  .sun-art {
+    display: none !important;
+  }
+}
+
 }
 
