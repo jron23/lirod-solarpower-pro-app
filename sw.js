@@ -1,5 +1,4 @@
-
-const CACHE = "lirod-solarpower-pro-app-002-v7";
+const CACHE = "lirod-solarpower-pro-app-002-v8";
 
 const SHELL = [
   "./",
