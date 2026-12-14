@@ -1,388 +1,53 @@
 
 (() => {
-  "use strict";
-
-  const DESIGN_KEY = "lirodSolarPowerPro.designs.v1";
-  const BOM_KEY = "lirodSolarPowerPro.boms.v1";
-  const section = document.getElementById("view-bom");
-
-  if (!section) return;
-
-  const money = value => "₱" + Number(value || 0).toLocaleString(
-    "en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-  );
-
-  const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;",
-    '"': "&quot;", "'": "&#39;"
-  }[c]));
-
-  const read = key => {
-    try {
-      const value = JSON.parse(localStorage.getItem(key) || "[]");
-      return Array.isArray(value) ? value : [];
-    } catch {
-      return [];
-    }
-  };
-
-  let designs = read(DESIGN_KEY);
-  let boms = read(BOM_KEY);
-  let items = [];
-  let activeDesign = null;
-
-  section.innerHTML = `
-    <div class="page-heading">
-      <div>
-        <p class="eyebrow">MATERIAL PLANNING · APP-002</p>
-        <h1>Bill of Materials</h1>
-        <p class="muted">Generate and cost materials from saved PV designs.</p>
-      </div>
-    </div>
-
-    <div class="panel">
-      <h2>Select saved PV design</h2>
-      <label>PV design
-        <select id="bomDesign">
-          <option value="">Select a saved PV design</option>
-          ${designs.map(d => `
-            <option value="${escapeHTML(d.id)}">
-              ${escapeHTML(d.name || "Untitled design")} — 
-              ${Number(d.installedKwp || 0).toFixed(2)} kWp
-            </option>
-          `).join("")}
-        </select>
-      </label>
-      <button class="primary" id="loadBomDesign" type="button">
-        Load PV Design
-      </button>
-      <div id="bomDesignInfo"></div>
-    </div>
-
-    <div class="panel">
-      <h2>Equipment and materials</h2>
-      <p class="muted">Enter verified supplier prices. Default prices are zero.</p>
-      <div id="bomItems"></div>
-      <button class="primary" id="addBomItem" type="button">
-        + Add material
-      </button>
-    </div>
-
-    <div class="panel">
-      <h2>Installation costing</h2>
-      <div class="fields">
-        <label>Equipment markup (%)
-          <input id="bomMarkup" type="number" min="0" max="1000" step="1" value="20">
-        </label>
-        <label>Labor (₱)
-          <input id="bomLabor" type="number" min="0" step="100" value="15000">
-        </label>
-        <label>Transportation (₱)
-          <input id="bomTransport" type="number" min="0" step="100" value="1500">
-        </label>
-      </div>
-      <div class="result" id="bomTotals" aria-live="polite"></div>
-      <button class="primary" id="saveBom" type="button">
-        Save BOM
-      </button>
-    </div>
-
-    <div class="section-title">
-      <div>
-        <h2>Saved BOM records</h2>
-        <p class="muted">Stored locally on this device.</p>
-      </div>
-    </div>
-    <div class="records" id="savedBoms"></div>
-
-    <p class="note">
-      Preliminary material estimate only. Verify inverter specifications,
-      battery configuration, module string design, cable lengths, protection
-      ratings, mounting requirements, and supplier prices before purchasing.
-    </p>
-  `;
-
-  const $ = id => document.getElementById(id);
-
-  function defaultItems(design) {
-    return [
-      {
-        name: "Solar PV Module",
-        description: `${design.watts} W solar panel`,
-        quantity: design.panelCount,
-        unit: "pcs",
-        price: 0
-      },
-      {
-        name: "Hybrid / Grid Inverter",
-        description: "Confirm model and rating",
-        quantity: 1,
-        unit: "unit",
-        price: 0
-      },
-      {
-        name: "Battery Storage",
-        description: "Confirm voltage and capacity",
-        quantity: 1,
-        unit: "unit",
-        price: 0
-      },
-      {
-        name: "PV Mounting Structure",
-        description: "Roof-specific mounting materials",
-        quantity: design.panelCount,
-        unit: "set",
-        price: 0
-      },
-      {
-        name: "DC Protection Devices",
-        description: "Isolator, breaker and SPD as designed",
-        quantity: 1,
-        unit: "lot",
-        price: 0
-      },
-      {
-        name: "AC Protection Devices",
-        description: "Breakers and SPD as designed",
-        quantity: 1,
-        unit: "lot",
-        price: 0
-      },
-      {
-        name: "PV DC Cable",
-        description: "Actual route length to be measured",
-        quantity: 1,
-        unit: "lot",
-        price: 0
-      },
-      {
-        name: "Grounding and Accessories",
-        description: "Grounding, connectors and labels",
-        quantity: 1,
-        unit: "lot",
-        price: 0
-      }
-    ];
-  }
-
-  function renderItems() {
-    $("bomItems").innerHTML = items.map((item, index) => `
-      <div class="panel bom-line" data-index="${index}">
-        <label>Material / Equipment
-          <input data-field="name" value="${escapeHTML(item.name)}">
-        </label>
-        <label>Description
-          <input data-field="description" value="${escapeHTML(item.description)}">
-        </label>
-        <div class="fields">
-          <label>Quantity
-            <input data-field="quantity" type="number" min="0" step="0.01"
-              value="${Number(item.quantity) || 0}">
-          </label>
-          <label>Unit
-            <input data-field="unit" value="${escapeHTML(item.unit)}">
-          </label>
-          <label>Unit price (₱)
-            <input data-field="price" type="number" min="0" step="0.01"
-              value="${Number(item.price) || 0}">
-          </label>
-          <label>Line total
-            <input value="${money(item.quantity * item.price)}" disabled>
-          </label>
-        </div>
-        <button class="delete" type="button" data-remove="${index}">
-          Remove item
-        </button>
-      </div>
-    `).join("");
-
-    $("bomItems").querySelectorAll("[data-field]").forEach(input => {
-      input.addEventListener("input", () => {
-        const row = input.closest("[data-index]");
-        const index = Number(row.dataset.index);
-        const field = input.dataset.field;
-
-        items[index][field] = ["quantity", "price"].includes(field)
-          ? Math.max(0, Number(input.value) || 0)
-          : input.value;
-
-        updateTotals();
-      });
-  });
-
-    $("bomItems").querySelectorAll("[data-remove]").forEach(button => {
-      button.addEventListener("click", () => {
-        items.splice(Number(button.dataset.remove), 1);
-        renderItems();
-        updateTotals();
-      });
-    });
-
-    updateTotals();
-  }
-
-  function calculateTotals() {
-    const materialCost = items.reduce(
-      (sum, item) =>
-        sum + (Number(item.quantity) || 0) * (Number(item.price) || 0),
-      0
-    );
-
-    const markupRate = Math.max(0, Number($("bomMarkup").value) || 0);
-    const markup = materialCost * markupRate / 100;
-    const labor = Math.max(0, Number($("bomLabor").value) || 0);
-    const transport = Math.max(0, Number($("bomTransport").value) || 0);
-
-    return {
-      materialCost,
-      markupRate,
-      markup,
-      labor,
-      transport,
-      total: materialCost + markup + labor + transport
-    };
-  }
-
-  function updateTotals() {
-    if (!$("bomTotals")) return;
-
-    const totals = calculateTotals();
-
-    $("bomTotals").innerHTML = `
-      <small>BOM COST SUMMARY</small>
-      <p>Equipment cost: <b>${money(totals.materialCost)}</b></p>
-      <p>Equipment markup (${totals.markupRate}%): <b>${money(totals.markup)}</b></p>
-      <p>Labor: <b>${money(totals.labor)}</b></p>
-      <p>Transportation: <b>${money(totals.transport)}</b></p>
-      <hr>
-      <strong>${money(totals.total)}</strong>
-      <p>Estimated project total</p>
-    `;
-
-    $("bomItems").querySelectorAll("[data-index]").forEach(row => {
-      const item = items[Number(row.dataset.index)];
-      const totalInput = row.querySelector('input[disabled]');
-      if (totalInput) {
-        totalInput.value = money(item.quantity * item.price);
-      }
-    });
-  }
-
-  function loadDesign() {
-    const id = $("bomDesign").value;
-    activeDesign = designs.find(d => String(d.id) === id) || null;
-
-    if (!activeDesign) {
-      $("bomDesignInfo").innerHTML =
-        '<p class="empty">Select a valid saved design.</p>';
-      items = [];
-      renderItems();
-      return;
-    }
-
-    items = defaultItems(activeDesign);
-
-    $("bomDesignInfo").innerHTML = `
-      <div class="result">
-        <small>LOADED PV DESIGN</small>
-        <strong>${Number(activeDesign.installedKwp).toFixed(2)} kWp</strong>
-        <p>
-          Customer: ${escapeHTML(activeDesign.name || "Untitled")}<br>
-          Location: ${escapeHTML(activeDesign.location || "Not set")}<br>
-          Panels: ${activeDesign.panelCount} × ${activeDesign.watts} W
-        </p>
-      </div>
-    `;
-
-    renderItems();
-  }
-
-  function renderSaved() {
-    $("savedBoms").innerHTML = boms.length
-      ? boms.map(bom => `
-        <div class="project-row">
-          <div>
-            <strong>${escapeHTML(bom.name)}</strong><br>
-            <small>${escapeHTML(bom.location || "Location not set")}</small>
-          </div>
-          <strong>${money(bom.total)}</strong>
-          <button class="delete" type="button" data-delete="${escapeHTML(bom.id)}">
-            Delete
-          </button>
-        </div>
-      `).join("")
-      : '<p class="empty">No saved BOM records yet.</p>';
-
-    $("savedBoms").querySelectorAll("[data-delete]").forEach(button => {
-      button.addEventListener("click", () => {
-        if (!confirm("Delete this saved BOM?")) return;
-
-        boms = boms.filter(b => b.id !== button.dataset.delete);
-
-        try {
-          localStorage.setItem(BOM_KEY, JSON.stringify(boms));
-          renderSaved();
-        } catch {
-          alert("Unable to update local storage.");
-        }
-      });
-    });
-  }
-
-  $("loadBomDesign").addEventListener("click", loadDesign);
-
-  $("addBomItem").addEventListener("click", () => {
-    items.push({
-      name: "New material",
-      description: "",
-      quantity: 1,
-      unit: "pcs",
-      price: 0
-    });
-    renderItems();
-  });
-
-  ["bomMarkup", "bomLabor", "bomTransport"].forEach(id => {
-    $(id).addEventListener("input", updateTotals);
-  });
-
-  $("saveBom").addEventListener("click", () => {
-    if (!activeDesign) {
-      alert("Please load a saved PV design first.");
-      return;
-    }
-
-    if (!items.length) {
-      alert("Add at least one material before saving.");
-      return;
-    }
-
-    const totals = calculateTotals();
-
-    const record = {
-      id: String(Date.now()),
-      name: activeDesign.name || "Untitled BOM",
-      location: activeDesign.location || "",
-      designId: activeDesign.id,
-      capacityKwp: activeDesign.installedKwp,
-      panelCount: activeDesign.panelCount,
-      items: JSON.parse(JSON.stringify(items)),
-      ...totals,
-      created: new Date().toISOString()
-    };
-
-    boms.unshift(record);
-
-    try {
-      localStorage.setItem(BOM_KEY, JSON.stringify(boms));
-      renderSaved();
-      alert("BOM saved on this device.");
-    } catch {
-      boms.shift();
-      alert("Unable to save BOM. Check available browser storage.");
-    }
-  });
-
-  renderItems();
-  renderSaved();
+"use strict";
+const DESIGN_KEY="lirodSolarPowerPro.designs.v1", BOM_KEY="lirodSolarPowerPro.boms.v1", CATALOG_KEY="lirodSolarPowerPro.catalog.v1";
+const section=document.getElementById("view-bom"); if(!section)return;
+const money=v=>"₱"+Number(v||0).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const read=k=>{try{const v=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(v)?v:[]}catch{return[]}};
+const write=(k,v)=>localStorage.setItem(k,JSON.stringify(v)), num=v=>Math.max(0,Number(v)||0);
+let designs=read(DESIGN_KEY),boms=read(BOM_KEY),catalog=read(CATALOG_KEY),items=[],activeDesign=null;
+section.innerHTML=`
+<div class="page-heading"><div><p class="eyebrow">ENGINEERING MATERIAL TAKEOFF · APP-002</p><h1>Automatic Bill of Materials</h1><p class="muted">Preliminary BOM from saved PV designs. Verify all site measurements and equipment ratings.</p></div></div>
+<div class="panel"><h2>1. Select saved PV design</h2><label>PV design<select id="bomDesign"><option value="">Select a saved PV design</option>${designs.map(d=>`<option value="${esc(d.id)}">${esc(d.name||"Untitled design")} — ${num(d.installedKwp).toFixed(2)} kWp</option>`).join("")}</select></label><button class="primary" id="loadBomDesign" type="button">Generate BOM from design</button><div id="bomDesignInfo"></div></div>
+<div class="panel"><h2>2. Engineering inputs</h2><p class="muted">Enter measured cable routes and known design inputs. Unknown values remain zero; no cable sizes or protection ratings are guessed.</p><div class="fields">
+<label>Roof type<select id="bomRoof"><option>Not specified</option><option>Metal sheet</option><option>Tile</option><option>Concrete</option><option>Ground mount</option><option>Other</option></select></label>
+<label>Measured PV cable route (m)<input id="bomCableRoute" type="number" min="0" step=".5" placeholder="Measured route"></label>
+<label>Measured AC cable route (m)<input id="bomAcRoute" type="number" min="0" step=".5" placeholder="Measured route"></label>
+<label>Designed PV strings<input id="bomStrings" type="number" min="0" step="1" placeholder="Not specified"></label></div><p class="note">Cable lengths use entered measurements only. Cable size, protection ratings and mounting quantities require electrical design, datasheets and site survey.</p></div>
+<div class="panel"><h2>3. Equipment and materials</h2><label>Search Philippine PV catalog<input id="bomCatalogSearch" type="search" placeholder="Search item, brand or model"></label><div id="bomCatalogResults"></div><div id="bomItems"></div><button class="primary" id="addBomItem" type="button">+ Add custom material</button></div>
+<div class="panel"><h2>4. Installation costing</h2><div class="fields"><label>Equipment markup (%)<input id="bomMarkup" type="number" min="0" max="1000" value="20"></label><label>Labor (₱)<input id="bomLabor" type="number" min="0" step="100" value="15000"></label><label>Transportation (₱)<input id="bomTransport" type="number" min="0" step="100" value="1500"></label></div><div class="result" id="bomTotals" aria-live="polite"></div><button class="primary" id="saveBom" type="button">Save BOM</button><button type="button" id="printBom">Print / Save as PDF</button></div>
+<div class="section-title"><div><h2>Saved BOM records</h2><p class="muted">Stored locally on this device.</p></div></div><div class="records" id="savedBoms"></div>
+<p class="note"><b>Engineering safety:</b> Preliminary material takeoff only, not a signed electrical design. Panel count is derived from saved design. Other quantities are provisional or depend on entered measurements. Confirm module/inverter datasheets, string voltage/current, conductor ampacity and voltage drop, protection coordination, grounding, roof structure, wind loading and applicable Philippine electrical requirements before procurement or installation.</p>`;
+const $=id=>document.getElementById(id);
+function makeItem(name,description,quantity,unit,basis,price=0,source=""){return{name,description,quantity,unit,price,basis,source,priceVerified:false}}
+function defaultItems(d){return[
+makeItem("Solar PV Module",`${num(d.watts)} W module`,num(d.panelCount),"pcs","Calculated from saved PV design panelCount"),
+makeItem("Hybrid / Grid Inverter","Confirm exact model, rating and compatibility",1,"unit","Provisional allowance; confirm design"),
+makeItem("Battery Storage","Confirm chemistry, voltage, capacity and BMS compatibility",0,"unit","Not calculated; battery design required"),
+makeItem("PV Mounting Structure","Rails, clamps, roof feet/hooks and fasteners",0,"lot","Requires roof survey and panel layout"),
+makeItem("DC Protection Devices","Isolator, fuses/breakers and SPD as required",0,"lot","Requires string and equipment ratings"),
+makeItem("AC Protection Devices","Breakers, isolator and SPD as required",0,"lot","Requires inverter and site electrical design"),
+makeItem("PV DC Cable","Cable size to be determined by electrical design",0,"m","Requires measured route and cable sizing"),
+makeItem("AC Cable","Cable size to be determined by electrical design",0,"m","Requires measured route and cable sizing"),
+makeItem("Grounding / Bonding","Conductor, earth electrode and bonding accessories",0,"lot","Requires grounding design and site survey"),
+makeItem("Connectors / Labels / Consumables","Confirm compatibility and installation requirements",0,"lot","Provisional allowance; verify on site")
+]}
+function applyInputs(){const pv=num($("bomCableRoute").value),ac=num($("bomAcRoute").value),s=num($("bomStrings").value);items.forEach(x=>{if(x.name==="PV DC Cable"){x.quantity=pv;x.basis=pv?"Measured PV route entered by user; cable size still requires design":"Awaiting measured route"}if(x.name==="AC Cable"){x.quantity=ac;x.basis=ac?"Measured AC route entered by user; cable size still requires design":"Awaiting measured route"}if(x.name==="DC Protection Devices"&&s){x.description=`${s} designed string(s); select ratings from electrical design`;x.basis="String count entered by user; device ratings not calculated"}})}
+function renderItems(){$("bomItems").innerHTML=items.map((x,i)=>`<div class="panel bom-line" data-index="${i}"><label>Material / Equipment<input data-field="name" value="${esc(x.name)}"></label><label>Description<input data-field="description" value="${esc(x.description)}"></label><div class="fields"><label>Quantity<input data-field="quantity" type="number" min="0" step=".01" value="${num(x.quantity)}"></label><label>Unit<input data-field="unit" value="${esc(x.unit)}"></label><label>Unit price (₱)<input data-field="price" type="number" min="0" step=".01" value="${num(x.price)}"></label><label>Line total<input disabled value="${money(num(x.quantity)*num(x.price))}"></label></div><p class="muted"><b>Quantity basis:</b> ${esc(x.basis)}<br><b>Price status:</b> ${x.price>0?"Catalog/source price — verify current supplier quote":"Unverified / not supplied"}${x.source?`<br><b>Source:</b> ${esc(x.source)}`:""}</p><button class="delete" type="button" data-remove="${i}">Remove item</button></div>`).join("");
+$("bomItems").querySelectorAll("[data-field]").forEach(el=>el.addEventListener("input",()=>{const x=items[Number(el.closest("[data-index]").dataset.index)],f=el.dataset.field;x[f]=["quantity","price"].includes(f)?num(el.value):el.value;updateTotals()}));
+$("bomItems").querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{items.splice(Number(b.dataset.remove),1);renderItems()}));updateTotals()}
+function totals(){const materialCost=items.reduce((s,x)=>s+num(x.quantity)*num(x.price),0),markupRate=num($("bomMarkup").value),markup=materialCost*markupRate/100,labor=num($("bomLabor").value),transport=num($("bomTransport").value);return{materialCost,markupRate,markup,labor,transport,total:materialCost+markup+labor+transport}}
+function updateTotals(){if(!$("bomTotals"))return;const t=totals();$("bomTotals").innerHTML=`<small>BOM COST SUMMARY</small><p>Equipment cost: <b>${money(t.materialCost)}</b></p><p>Equipment markup (${t.markupRate}%): <b>${money(t.markup)}</b></p><p>Labor: <b>${money(t.labor)}</b></p><p>Transportation: <b>${money(t.transport)}</b></p><hr><strong>${money(t.total)}</strong><p>Estimated project total</p><small>₱0.00 items are excluded until a price is entered.</small>`;$("bomItems").querySelectorAll("[data-index]").forEach(r=>{const x=items[Number(r.dataset.index)],f=r.querySelector("input[disabled]");if(f)f.value=money(num(x.quantity)*num(x.price))})}
+function loadDesign(){designs=read(DESIGN_KEY);activeDesign=designs.find(d=>String(d.id)===$("bomDesign").value)||null;if(!activeDesign){$("bomDesignInfo").innerHTML='<p class="empty">Select a valid saved design.</p>';items=[];renderItems();return}items=defaultItems(activeDesign);$("bomDesignInfo").innerHTML=`<div class="result"><small>LOADED PV DESIGN</small><strong>${num(activeDesign.installedKwp).toFixed(2)} kWp</strong><p>Design: ${esc(activeDesign.name||"Untitled")}<br>Location: ${esc(activeDesign.location||"Not set")}<br>Panels: ${num(activeDesign.panelCount)} × ${num(activeDesign.watts)} W</p></div>`;$("bomRoof").value="Not specified";$("bomCableRoute").value="";$("bomAcRoute").value="";$("bomStrings").value="";renderItems()}
+function searchCatalog(){const q=$("bomCatalogSearch").value.trim().toLowerCase(),found=catalog.filter(x=>!q||[x.name,x.item,x.brand,x.model,x.category,x.description].join(" ").toLowerCase().includes(q)).slice(0,12);$("bomCatalogResults").innerHTML=found.length?found.map((x,i)=>`<div class="project-row"><div><strong>${esc(x.name||x.item||"Catalog item")}</strong><br><small>${esc([x.brand,x.model,x.supplier].filter(Boolean).join(" · ")||"Catalog reference")} — ${money(x.price??x.unitPrice??0)}</small></div><button type="button" data-catalog-add="${i}">Add</button></div>`).join(""):'<p class="empty">No matching local catalog item. Add it in the Philippine PV Catalog or enter it manually.</p>';$("bomCatalogResults").querySelectorAll("[data-catalog-add]").forEach(b=>b.addEventListener("click",()=>{const x=found[Number(b.dataset.catalogAdd)],p=num(x.price??x.unitPrice);items.push(makeItem(x.name||x.item||"Catalog item",[x.brand,x.model,x.description].filter(Boolean).join(" "),1,x.unit||"pcs","Added from local catalog; quantity entered by user",p,x.supplier||x.source||"Local catalog reference"));renderItems()}))}
+function renderSaved(){$("savedBoms").innerHTML=boms.length?boms.map(b=>`<div class="project-row"><div><strong>${esc(b.name)}</strong><br><small>${esc(b.location||"Location not set")} · ${new Date(b.created).toLocaleDateString("en-PH")}</small></div><strong>${money(b.total)}</strong><button class="delete" type="button" data-delete="${esc(b.id)}">Delete</button></div>`).join(""):'<p class="empty">No saved BOM records yet.</p>';$("savedBoms").querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>{if(!confirm("Delete this saved BOM?"))return;boms=boms.filter(x=>String(x.id)!==b.dataset.delete);try{write(BOM_KEY,boms);renderSaved()}catch{alert("Unable to update local storage.")}}))}
+$("loadBomDesign").addEventListener("click",loadDesign);$("addBomItem").addEventListener("click",()=>{items.push(makeItem("New material","",1,"pcs","Quantity entered by user"));renderItems()});$("bomCatalogSearch").addEventListener("input",searchCatalog);
+["bomMarkup","bomLabor","bomTransport"].forEach(id=>$(id).addEventListener("input",updateTotals));
+["bomCableRoute","bomAcRoute","bomStrings"].forEach(id=>$(id).addEventListener("input",()=>{applyInputs();renderItems()}));
+$("bomRoof").addEventListener("change",()=>{const x=items.find(x=>x.name==="PV Mounting Structure");if(x)x.description=`Roof type: ${$("bomRoof").value}. Determine mounting parts from measured roof layout.`;renderItems()});
+$("saveBom").addEventListener("click",()=>{if(!activeDesign)return alert("Load a saved PV design first.");if(!items.length)return alert("Add at least one material.");const t=totals(),record={id:String(Date.now()),name:activeDesign.name||"Untitled BOM",location:activeDesign.location||"",designId:activeDesign.id,capacityKwp:activeDesign.installedKwp,panelCount:activeDesign.panelCount,roofType:$("bomRoof").value,engineeringInputs:{pvCableRouteM:num($("bomCableRoute").value),acCableRouteM:num($("bomAcRoute").value),strings:num($("bomStrings").value)},items:JSON.parse(JSON.stringify(items)),...t,created:new Date().toISOString()};boms.unshift(record);try{write(BOM_KEY,boms);renderSaved();alert("BOM saved on this device.")}catch{boms.shift();alert("Unable to save BOM. Check browser storage.")}});
+$("printBom").addEventListener("click",()=>{if(!activeDesign)return alert("Load a saved PV design first.");applyInputs();updateTotals();const t=totals(),rows=items.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.description)}</td><td>${num(x.quantity)} ${esc(x.unit)}</td><td>${money(x.price)}</td><td>${money(num(x.quantity)*num(x.price))}</td><td>${esc(x.basis)}</td></tr>`).join(""),w=window.open("","_blank");if(!w)return alert("Allow pop-ups to print or save as PDF.");w.document.write(`<!doctype html><html><head><title>LiRod SolarPower Pro BOM</title><style>body{font:14px Arial;padding:24px;color:#17252b}h1{color:#174b42}table{width:100%;border-collapse:collapse}th,td{border:1px solid #bbb;padding:7px;text-align:left}th{background:#edf3ef}.totals{margin-top:20px;line-height:1.8}.note{margin-top:24px;font-size:12px}</style></head><body><h1>LiRod SolarPower Pro</h1><h2>Bill of Materials</h2><p>${esc(activeDesign.name||"PV Design")} · ${num(activeDesign.installedKwp).toFixed(2)} kWp · ${num(activeDesign.panelCount)} panels</p><p>Location: ${esc(activeDesign.location||"Not specified")}</p><table><thead><tr><th>Item</th><th>Description</th><th>Qty</th><th>Unit price</th><th>Line total</th><th>Quantity basis</th></tr></thead><tbody>${rows}</tbody></table><div class="totals">Equipment: ${money(t.materialCost)}<br>Markup (${t.markupRate}%): ${money(t.markup)}<br>Labor: ${money(t.labor)}<br>Transport: ${money(t.transport)}<h2>Total: ${money(t.total)}</h2></div><p class="note">Preliminary material takeoff only. Verify electrical design, equipment ratings, site measurements and supplier prices before procurement and installation.</p><script>window.onload=()=>window.print();</script></body></html>`);w.document.close()});
+renderItems();searchCatalog();renderSaved();
 })();
