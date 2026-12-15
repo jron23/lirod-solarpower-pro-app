@@ -15,7 +15,12 @@ root.innerHTML=`
 <label>Panel orientation<select id="bomOrientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
 <label>Panels per row<input id="bomPPR" type="number" min="1" placeholder="Layout input"></label><label>Number of rows<input id="bomRows" type="number" min="1" placeholder="Layout input"></label>
 <label>Module length (mm)<input id="bomLen" type="number" min="1" placeholder="Datasheet"></label><label>Module width (mm)<input id="bomWid" type="number" min="1" placeholder="Datasheet"></label>
-<label>Rail lines per row<input id="bomRailLines" type="number" min="1" value="2"></label><label>Stock rail length (m)<input id="bomRailStock" type="number" min=".1" step=".1" value="4.2"></label></div><div id="bomMountResult" class="result"><small>MOUNTING TAKEOFF</small><p>Enter module dimensions and panel layout.</p></div><p class="note">Rail length and clamp counts are geometric estimates only. Roof hooks/feet, fasteners, attachment spacing, rail spans, splice locations, wind loading and structural capacity require the mounting manufacturer's instructions and structural design.</p></div>
+
+<label>Rail lines per row<input id="bomRailLines" type="number" min="1" value="2"></label>
+<label>Stock rail length (m)<input id="bomRailStock" type="number" min=".1" step=".1" value="4.2"></label>
+<label>Maximum support spacing (m)<input id="bomSupportSpacing" type="number" min=".1" step=".1" placeholder="Manufacturer specification"></label>
+<label>Fasteners per roof foot / hook<input id="bomFastenersPerFoot" type="number" min="1" step="1" value="2"></label>
+</div>
 <div class="panel"><h2>3. Electrical route and design inputs</h2><div class="fields">
 <label>PV cable route one-way (m)<input id="bomPvRoute" type="number" min="0" step=".1"></label><label>PV cable allowance (%)<input id="bomPvAllow" type="number" min="0" max="100" value="0"></label>
 <label>AC cable route one-way (m)<input id="bomAcRoute" type="number" min="0" step=".1"></label><label>AC cable allowance (%)<input id="bomAcAllow" type="number" min="0" max="100" value="0"></label>
@@ -35,6 +40,10 @@ item("PV Mounting Rail","Calculated rail length from layout",0,"m","Awaiting mod
 item("Mid Clamp","For adjacent panels on shared rails",0,"pcs","Awaiting panel layout"),
 item("End Clamp","For ends of each rail line",0,"pcs","Awaiting panel layout"),
 item("Roof Mounting Accessories","Hooks/feet, brackets and fasteners",0,"set","Requires structural roof attachment design"),
+item("Roof Hooks / Feet","Roof attachment supports; quantity based on approved support spacing",0,"pcs","Verify roof type and structural design"),
+item("Rail Splice Connectors","Connectors joining rail sections",0,"pcs","Verify rail joint positions and compatibility"),
+item("Mounting Fasteners","Bolts or screws for roof hooks / feet",0,"pcs","Verify fastener specification and quantity per attachment"),
+
 item("PV DC Cable","Positive and negative pair; cable size not selected",0,"m","Awaiting measured route"),
 item("AC Cable","Route takeoff; core arrangement and size require design",0,"m","Awaiting measured route"),
 item("DC Isolator","Rating to be selected from approved design",0,"pcs","Quantity requires confirmed design"),
@@ -55,11 +64,53 @@ function renderItems(){$("bomItems").innerHTML=items.map((x,i)=>`<div class="pan
 $("bomItems").querySelectorAll("[data-f]").forEach(el=>el.addEventListener("input",()=>{let x=items[Number(el.closest("[data-i]").dataset.i)],f=el.dataset.f;x[f]=["quantity","price"].includes(f)?n(el.value):el.value;updateTotals()}));
 $("bomItems").querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{items.splice(Number(b.dataset.remove),1);renderItems()}));updateTotals()}
 function updateTotals(){let t=totals();$("bomTotals").innerHTML=`<small>BOM COST SUMMARY</small><p>Equipment cost: <b>${m(t.materialCost)}</b></p><p>Equipment markup (${t.markupRate}%): <b>${m(t.markup)}</b></p><p>Labor: <b>${m(t.labor)}</b></p><p>Transportation: <b>${m(t.transport)}</b></p><hr><strong>${m(t.total)}</strong><p>Estimated project total</p><small>Unpriced items are excluded until a price is entered.</small>`;$("bomItems").querySelectorAll("[data-i]").forEach(r=>{let x=items[Number(r.dataset.i)],f=r.querySelector("input[disabled]");if(f)f.value=m(n(x.quantity)*n(x.price))})}
-function mountCalc(){let ppr=Math.floor(n($("bomPPR").value)),rows=Math.floor(n($("bomRows").value)),len=n($("bomLen").value),wid=n($("bomWid").value),rails=Math.floor(n($("bomRailLines").value)),stock=n($("bomRailStock").value),along=$("bomOrientation").value==="portrait"?wid:len;
-if(!(ppr&&rows&&len&&wid&&rails)){ $("bomMountResult").innerHTML="<small>MOUNTING TAKEOFF</small><p>Enter module dimensions and panel layout.</p>";return}
-let railM=rows*rails*ppr*along/1000,mid=rows*Math.max(0,ppr-1)*rails,end=rows*rails*2,pieces=stock?Math.ceil(railM/stock):0;
-$("bomMountResult").innerHTML=`<small>GEOMETRIC LAYOUT ESTIMATE</small><p>Total rail length: <b>${railM.toFixed(2)} m</b><br>Stock rails (${stock} m): <b>${pieces} pcs minimum by total length</b><br>Mid clamps: <b>${mid} pcs</b><br>End clamps: <b>${end} pcs</b></p><small>Confirm rail spans, splice positions, clamp zones and attachment schedule with manufacturer/structural design.</small>`;
-syncDerived("PV Mounting Rail",Number(railM.toFixed(2)),"Rows × rail lines × panels per row × module dimension along row","m");syncDerived("Mid Clamp",mid,"Calculated from entered panel layout and rail lines; verify clamp system");syncDerived("End Clamp",end,"Two rail-end clamps per rail line per row; verify system detail");updateTotals()}
+
+function mountCalc(){
+let ppr=Math.floor(n($("bomPPR").value)),
+rows=Math.floor(n($("bomRows").value)),
+len=n($("bomLen").value),
+wid=n($("bomWid").value),
+rails=Math.floor(n($("bomRailLines").value)),
+stock=n($("bomRailStock").value),
+spacing=n($("bomSupportSpacing")?.value),
+bolts=Math.floor(n($("bomFastenersPerFoot")?.value)),
+along=$("bomOrientation").value==="portrait"?wid:len;
+
+if(!(ppr&&rows&&len&&wid&&rails)){
+$("bomMountResult").innerHTML="<small>MOUNTING TAKEOFF</small><p>Enter module dimensions and panel layout.</p>";
+return;
+}
+
+let run=ppr*along/1000,
+railM=rows*rails*run,
+mid=rows*Math.max(0,ppr-1)*rails,
+end=rows*rails*2,
+runs=rows*rails,
+pieces=stock?runs*Math.ceil(run/stock):0,
+splices=stock?runs*Math.max(0,Math.ceil(run/stock)-1):0,
+feet=spacing>0?runs*(Math.ceil(run/spacing)+1):0,
+fasteners=feet*bolts;
+
+$("bomMountResult").innerHTML=
+`<small>GEOMETRIC LAYOUT ESTIMATE</small>
+<p>Total rail length: <b>${railM.toFixed(2)} m</b><br>
+Rail runs: <b>${runs}</b> × ${run.toFixed(2)} m<br>
+Stock rails (${stock} m): <b>${pieces} pcs estimated by individual rail run</b><br>
+Rail splice connectors: <b>${splices} pcs preliminary</b><br>
+Mid clamps: <b>${mid} pcs</b><br>
+End clamps: <b>${end} pcs</b><br>
+Roof hooks / feet: <b>${spacing>0?feet+" pcs":"Enter support spacing"}</b><br>
+Mounting fasteners: <b>${spacing>0?fasteners+" pcs":"Awaiting support spacing"}</b></p>
+<small>Support spacing must come from the mounting manufacturer and structural design. Verify rail cuts, splice positions, clamp zones and attachment schedules.</small>`;
+
+syncDerived("PV Mounting Rail",Number(railM.toFixed(2)),"Rows × rail lines × panels per row × module dimension along row","m");
+syncDerived("Mid Clamp",mid,"Calculated from panel layout; verify clamp system");
+syncDerived("End Clamp",end,"Two rail-end clamps per rail line per row; verify system detail");
+syncDerived("Rail Splice Connectors",splices,"Estimated per individual rail run; verify splice layout");
+syncDerived("Roof Hooks / Feet",feet,"Estimated using entered support spacing; verify structural design");
+syncDerived("Mounting Fasteners",fasteners,"Estimated fasteners per roof foot/hook; verify manufacturer specification");
+updateTotals();
+}
 function electricalCalc(){let pv=n($("bomPvRoute").value)*2*(1+n($("bomPvAllow").value)/100),ac=n($("bomAcRoute").value)*(1+n($("bomAcAllow").value)/100);
 const map={"PV DC Cable":[pv,"Two conductors × measured one-way route × entered allowance"],"AC Cable":[ac,"Measured route × allowance; conductor/core count not included"],"DC Isolator":[n($("bomDcIso").value),"Quantity entered from approved design; rating not selected"],"DC Surge Protection Device":[n($("bomDcSpd").value),"Quantity entered from approved design; rating not selected"],"AC Circuit Breaker":[n($("bomAcBrk").value),"Quantity entered from approved design; rating not selected"],"AC Surge Protection Device":[n($("bomAcSpd").value),"Quantity entered from approved design; rating not selected"]};
 Object.entries(map).forEach(([name,v])=>syncDerived(name,Number(v[0].toFixed(2)),v[1]));let s=n($("bomStrings").value);$("bomElectricalResult").innerHTML=`<small>ELECTRICAL ROUTE TAKEOFF</small><p>PV cable pair: <b>${pv.toFixed(2)} m</b><br>AC route takeoff: <b>${ac.toFixed(2)} m</b><br>Designed strings entered: <b>${s||"Not specified"}</b></p><small>No conductor or protection ratings are calculated.</small>`;updateTotals()}
