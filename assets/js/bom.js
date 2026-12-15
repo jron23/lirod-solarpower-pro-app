@@ -10,7 +10,70 @@ const logo=new URL("lirod-logo.png",location.href).href;
 root.innerHTML=`
 <div class="page-heading"><div><p class="eyebrow">ENGINEERING MATERIAL TAKEOFF · APP-002</p><h1>Automatic Bill of Materials</h1><p class="muted">Layout-based mounting estimates, measured cable takeoff and branded documents.</p></div></div>
 <div class="panel"><h2>1. Select saved PV design</h2><label>PV design<select id="bomDesign"><option value="">Select a saved PV design</option>${designs.map(d=>`<option value="${e(d.id)}">${e(d.name||"Untitled")} — ${n(d.installedKwp).toFixed(2)} kWp</option>`).join("")}</select></label><button class="primary" id="loadBomDesign">Generate BOM from design</button><div id="bomDesignInfo"></div></div>
-<div class="panel"><h2>2. Mounting layout calculator</h2><p class="muted">Use module dimensions from the manufacturer datasheet and the actual proposed panel layout.</p><div class="fields">
+<div class="panel">
+<h2>2. Site Survey – Roof Structure</h2>
+<p class="muted">Record actual measurements taken during the site visit. Do not guess structural dimensions.</p>
+
+<div class="fields">
+<label>Survey status
+<select id="roofSurveyStatus">
+<option>Not surveyed</option>
+<option>Survey completed</option>
+<option>Follow-up required</option>
+</select>
+</label>
+
+<label>Roof profile / type
+<input id="roofSurveyProfile" placeholder="Rib-type trapezoidal metal">
+</label>
+
+<label>Roof sheet thickness (mm)
+<input id="roofSurveySheetThickness" type="number" min="0" step=".1">
+</label>
+
+<label>Purlin material / type
+<input id="roofSurveyPurlinType" placeholder="C-purlin, Z-purlin, timber">
+</label>
+
+<label>Purlin width / flange (mm)
+<input id="roofSurveyPurlinWidth" type="number" min="0" step=".1">
+</label>
+
+<label>Purlin depth (mm)
+<input id="roofSurveyPurlinDepth" type="number" min="0" step=".1">
+</label>
+
+<label>Purlin thickness (mm)
+<input id="roofSurveyPurlinThickness" type="number" min="0" step=".1">
+</label>
+
+<label>Purlin spacing center-to-center (m)
+<input id="roofSurveyPurlinSpacing" type="number" min="0" step=".01" placeholder="Measure on site">
+</label>
+
+<label>Approved maximum rail support span (m)
+<input id="roofSurveyApprovedSpan" type="number" min="0" step=".01" placeholder="Manufacturer specification">
+</label>
+
+<label>Proposed attachment / fixing
+<input id="roofSurveyAttachment" placeholder="L-foot + aluminum rail">
+</label>
+
+<label>Surveyed by
+<input id="roofSurveyBy" placeholder="Technician name">
+</label>
+
+<label>Survey date
+<input id="roofSurveyDate" type="date">
+</label>
+</div>
+
+<label>Site observations / photo references
+<textarea id="roofSurveyNotes" rows="3" placeholder="Roof condition, corrosion, obstructions, fixing locations and photo references"></textarea>
+</label>
+
+<p class="note">IMPORTANT: Purlin spacing is not automatically the approved rail support span. Verify the mounting manufacturer's instructions, roof structure, fasteners and wind-load requirements before installation.</p>
+</div><div class="panel"><h2>2. Mounting layout calculator</h2><p class="muted">Use module dimensions from the manufacturer datasheet and the actual proposed panel layout.</p><div class="fields">
 <label>Roof type<select id="bomRoof"><option>Not specified</option><option>Metal sheet</option><option>Tile</option><option>Concrete</option><option>Ground mount</option><option>Other</option></select></label>
 <label>Panel orientation<select id="bomOrientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
 <label>Panels per row<input id="bomPPR" type="number" min="1" placeholder="Layout input"></label><label>Number of rows<input id="bomRows" type="number" min="1" placeholder="Layout input"></label>
@@ -289,7 +352,22 @@ let t=totals();
 if(t.materialCost<=0)return alert("Cannot save incomplete BOM: equipment cost is ₱0. Add or match a priced equipment/material item first.");
 let panel=items.find(x=>same(x.name,"Solar PV Module"));
 if(panel&&n(panel.quantity)>0&&n(panel.price)<=0)return alert("Cannot save incomplete BOM: enter or match the Solar PV Module unit price first.");
-let record={id:String(Date.now()),name:active.name||"Untitled BOM",location:active.location||"",designId:active.id,capacityKwp:active.installedKwp,panelCount:active.panelCount,roofType:$("bomRoof").value,mountingInputs:{orientation:$("bomOrientation").value,panelsPerRow:n($("bomPPR").value),rows:n($("bomRows").value),moduleLengthMm:n($("bomLen").value),moduleWidthMm:n($("bomWid").value),railLines:n($("bomRailLines").value),railStockLengthM:n($("bomRailStock").value),supportSpacingM:n($("bomSupportSpacing").value),fastenersPerFoot:n($("bomFastenersPerFoot").value)},engineeringInputs:{pvRouteM:n($("bomPvRoute").value),pvAllowance:n($("bomPvAllow").value),acRouteM:n($("bomAcRoute").value),acAllowance:n($("bomAcAllow").value),strings:n($("bomStrings").value)},items:JSON.parse(JSON.stringify(items)),...t,created:new Date().toISOString()};boms.unshift(record);try{save(BK,boms);renderSaved();alert("BOM saved on this device.")}catch{boms.shift();alert("Unable to save BOM.")}});
+let record={id:String(Date.now()),name:active.name||"Untitled BOM",location:active.location||"",designId:active.id,capacityKwp:active.installedKwp,panelCount:active.panelCount,roofType:$("bomRoof").value,
+roofSurvey:{
+status:$("roofSurveyStatus").value,
+profile:$("roofSurveyProfile").value,
+sheetThicknessMm:n($("roofSurveySheetThickness").value),
+purlinType:$("roofSurveyPurlinType").value,
+purlinWidthMm:n($("roofSurveyPurlinWidth").value),
+purlinDepthMm:n($("roofSurveyPurlinDepth").value),
+purlinThicknessMm:n($("roofSurveyPurlinThickness").value),
+purlinSpacingM:n($("roofSurveyPurlinSpacing").value),
+approvedRailSupportSpanM:n($("roofSurveyApprovedSpan").value),
+attachment:$("roofSurveyAttachment").value,
+surveyedBy:$("roofSurveyBy").value,
+surveyDate:$("roofSurveyDate").value,
+notes:$("roofSurveyNotes").value
+},mountingInputs:{orientation:$("bomOrientation").value,panelsPerRow:n($("bomPPR").value),rows:n($("bomRows").value),moduleLengthMm:n($("bomLen").value),moduleWidthMm:n($("bomWid").value),railLines:n($("bomRailLines").value),railStockLengthM:n($("bomRailStock").value),supportSpacingM:n($("bomSupportSpacing").value),fastenersPerFoot:n($("bomFastenersPerFoot").value)},engineeringInputs:{pvRouteM:n($("bomPvRoute").value),pvAllowance:n($("bomPvAllow").value),acRouteM:n($("bomAcRoute").value),acAllowance:n($("bomAcAllow").value),strings:n($("bomStrings").value)},items:JSON.parse(JSON.stringify(items)),...t,created:new Date().toISOString()};boms.unshift(record);try{save(BK,boms);renderSaved();alert("BOM saved on this device.")}catch{boms.shift();alert("Unable to save BOM.")}});
 $("printBom").addEventListener("click",()=>{if(!active)return alert("Load a saved PV design first.");printDoc()});
 renderItems();searchCatalog();renderSaved();
 })();
