@@ -553,6 +553,7 @@ $("printSavedBom").addEventListener("click",printSavedDoc);
 $("closeSavedBomViewer").addEventListener("click",()=>{
   $("savedBomViewer").hidden=true;
   savedRecordToPrint=null;
+  $("savedBoms").scrollIntoView({behavior:"smooth",block:"start"});
 });
 
 renderItems();searchCatalog();renderSaved();
