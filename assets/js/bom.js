@@ -507,39 +507,45 @@ function printSavedDoc(){
     return;
   }
 
-  const w=window.open("","_blank");
+  const w=window.open("about:blank","_blank");
+
   if(!w){
-    alert("Please allow pop-ups for this site, then try again.");
+    alert("Safari blocked the print window. Allow pop-ups for this site and try again.");
     return;
   }
 
+  const content=$("savedBomViewerContent").innerHTML;
+
+  w.document.open();
   w.document.write(`
     <!DOCTYPE html>
     <html>
     <head>
       <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
       <title>LiRod Saved BOM</title>
       <style>
+        *{box-sizing:border-box}
         body{font-family:Arial,sans-serif;margin:24px;color:#263b40}
-        h2,h3{color:#174b42}
-        table{width:100%;border-collapse:collapse;font-size:12px}
-        th,td{border:1px solid #b9c8c3;padding:8px;text-align:left}
+        h1,h2,h3{color:#174b42}
+        table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+        th,td{border:1px solid #b9c8c3;padding:8px;text-align:left;overflow-wrap:anywhere;vertical-align:top}
         th{background:#edf4ef}
         p{line-height:1.6}
-        @media print{body{margin:12mm}}
+        @page{size:auto;margin:12mm}
+        @media print{body{margin:0}}
       </style>
     </head>
     <body>
       <h1>LiRod SolarPower Pro</h1>
-      ${$("savedBomViewerContent").innerHTML}
-      <script>
-        window.onload=()=>setTimeout(()=>window.print(),500);
-      <\/script>
+      ${content}
     </body>
     </html>
   `);
 
   w.document.close();
+  w.focus();
+  w.setTimeout(()=>w.print(),700);
 }
 
 $("printSavedBom").addEventListener("click",printSavedDoc);
