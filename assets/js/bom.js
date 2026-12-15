@@ -275,6 +275,26 @@ function printDoc(){
       <td>${e(x.basis)}</td>
     </tr>
   `).join("");
+  const s=active.roofSurvey||{};
+const surveyHtml=`
+<h2>Roof Structure Site Survey</h2>
+<table>
+<tr><th>Survey field</th><th>Recorded information</th></tr>
+<tr><td>Status</td><td>${e(s.status||"Not recorded")}</td></tr>
+<tr><td>Roof profile</td><td>${e(s.profile||"Not recorded")}</td></tr>
+<tr><td>Roof sheet thickness</td><td>${e(s.sheetThicknessMm||"Not recorded")} mm</td></tr>
+<tr><td>Purlin type</td><td>${e(s.purlinType||"Not recorded")}</td></tr>
+<tr><td>Purlin width</td><td>${e(s.purlinWidthMm||"Not recorded")} mm</td></tr>
+<tr><td>Purlin depth</td><td>${e(s.purlinDepthMm||"Not recorded")} mm</td></tr>
+<tr><td>Purlin thickness</td><td>${e(s.purlinThicknessMm||"Not recorded")} mm</td></tr>
+<tr><td>Purlin spacing</td><td>${e(s.purlinSpacingM||"Not recorded")} m</td></tr>
+<tr><td>Approved rail support span</td><td>${e(s.approvedRailSupportSpanM||"Not recorded")} m</td></tr>
+<tr><td>Attachment / fixing</td><td>${e(s.attachment||"Not recorded")}</td></tr>
+<tr><td>Surveyed by</td><td>${e(s.surveyedBy||"Not recorded")}</td></tr>
+<tr><td>Survey date</td><td>${e(s.surveyDate||"Not recorded")}</td></tr>
+<tr><td>Site observations</td><td>${e(s.notes||"None recorded")}</td></tr>
+</table>
+`;
   const w=window.open("","_blank");
   if(!w) return alert("Please allow pop-ups to print the BOM.");
   w.document.write(`
@@ -313,7 +333,7 @@ function printDoc(){
         <b>Location:</b> ${e(active.location||"Not specified")}<br>
         <b>Prepared:</b> ${new Date().toLocaleDateString()}
       </div>
-      <table>
+      ${surveyHtml}<table>
         <thead>
           <tr>
             <th>Item</th><th>Description</th><th>Qty</th>
