@@ -510,7 +510,10 @@ footer {
 
   .project-row { grid-template-columns: 1fr auto; }
   .project-row small { grid-column: 1; }
-  .project-row button { grid-column: 2; grid-row: 1 / 3; }
+  .project-row > div { grid-column: 1; grid-row: 1; }
+.project-row > strong { grid-column: 1; grid-row: 2; }
+.project-row button[data-view] { grid-column: 2; grid-row: 1; }
+.project-row button[data-del] { grid-column: 2; grid-row: 2; }
 
   .connection { font-size: 9px; }
 }
