@@ -537,7 +537,12 @@ function printSavedDoc(){
       </style>
     </head>
     <body>
-      <h1>LiRod SolarPower Pro</h1>
+      <div style="display:flex;align-items:center;gap:15px;margin-bottom:25px">
+  <img src="https://jron23.github.io/lirod-solarpower-pro-app/lirod-logo.png"
+       alt="LiRod SolarPower Pro"
+       style="width:90px;height:90px;object-fit:contain">
+  <h1>LiRod SolarPower Pro</h1>
+</div>
       ${content}
     </body>
     </html>
