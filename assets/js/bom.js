@@ -309,6 +309,7 @@ function renderSaved(){
 }
 
 function showSavedBom(record){
+  savedRecordToPrint=record;
   const rows=(record.items||[]).map(x=>`
     <tr>
       <td>${e(x.name)}</td>
