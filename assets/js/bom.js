@@ -99,7 +99,9 @@ root.innerHTML=`
       <h2>Saved BOM Record Viewer</h2>
       <p class="muted">Review saved project, roof survey and engineering information.</p>
     </div>
-    <button type="button" id="closeSavedBomViewer">Close</button>
+    <div class="saved-viewer-actions">
+  <button type="button" id="printSavedBom">Print / Save PDF</button>
+  <button type="button" id="closeSavedBomViewer">Close</button>
   </div>
   <div id="savedBomViewerContent"></div>
 </div>
