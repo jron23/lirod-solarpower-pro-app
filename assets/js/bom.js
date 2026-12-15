@@ -93,6 +93,16 @@ root.innerHTML=`
 <div class="panel"><h2>4. Equipment and materials</h2><label>Search Philippine PV catalog<input id="bomCatalogSearch" type="search" placeholder="Search item, brand or model"></label><div id="bomCatalogResults"></div><div id="bomQueueNotice"></div><div id="bomItems"></div><button class="primary" id="addBomItem">+ Add custom material</button></div>
 <div class="panel"><h2>5. Installation costing</h2><div class="fields"><label>Equipment markup (%)<input id="bomMarkup" type="number" min="0" max="1000" value="20"></label><label>Labor (₱)<input id="bomLabor" type="number" min="0" value="15000"></label><label>Transportation (₱)<input id="bomTransport" type="number" min="0" value="1500"></label></div><div class="result" id="bomTotals"></div><button class="primary" id="saveBom">Save BOM</button><button id="printBom">Print / Save branded PDF</button></div>
 <div class="section-title"><div><h2>Saved BOM records</h2><p class="muted">Stored locally on this device.</p></div></div><div class="records" id="savedBoms"></div>
+<div class="panel" id="savedBomViewer" hidden>
+  <div class="section-title">
+    <div>
+      <h2>Saved BOM Record Viewer</h2>
+      <p class="muted">Review saved project, roof survey and engineering information.</p>
+    </div>
+    <button type="button" id="closeSavedBomViewer">Close</button>
+  </div>
+  <div id="savedBomViewerContent"></div>
+</div>
 <p class="note"><b>Engineering safety:</b> Preliminary material takeoff only, not a signed electrical or structural design. Verify datasheets, string voltage/current, conductor ampacity and voltage drop, protection coordination, grounding, roof structure, wind loading, mounting instructions and applicable Philippine requirements before procurement or installation.</p>`;
 function item(name,desc,qty,unit,basis,price=0,source=""){return{name,description:desc,quantity:qty,unit,price,basis,source,priceVerified:false}}
 function defaults(d){return[
@@ -260,7 +270,90 @@ function addRef(x){
 
 function importQueue(){let q=read(QK);if(!q.length)return;let count=q.length;q.forEach(addRef);try{save(QK,[])}catch{}$("bomQueueNotice").innerHTML=`<p class="note">Imported ${count} queued catalog reference(s). Matching BOM lines were reused where possible. Review quantities and prices.</p>`;renderItems()}
 function searchCatalog(){catalog=read(CK);let q=$("bomCatalogSearch").value.trim().toLowerCase(),found=catalog.filter(x=>!q||[x.name,x.item,x.brand,x.model,x.category,x.description].join(" ").toLowerCase().includes(q)).slice(0,12);$("bomCatalogResults").innerHTML=found.length?found.map((x,i)=>{let s=matchRef(x),p=s?n(s.price??s.unitPrice):n(x.price??x.unitPrice);return`<div class="project-row"><div><strong>${e(x.name||x.item||"Catalog item")}</strong><br><small>${e([x.brand,x.model,x.supplier].filter(Boolean).join(" · ")||"Catalog reference")} — ${p?m(p):"Price not verified"}</small></div><button data-add="${i}">Add / Match</button></div>`}).join(""):'<p class="empty">No matching saved supplier reference. Add one in Philippine PV Catalog or enter manually.</p>';$("bomCatalogResults").querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>{addRef(found[Number(b.dataset.add)]);renderItems()}))}
-function renderSaved(){$("savedBoms").innerHTML=boms.length?boms.map(b=>`<div class="project-row"><div><strong>${e(b.name)}</strong><br><small>${e(b.location||"Location not set")} · ${new Date(b.created).toLocaleDateString("en-PH")}</small></div><strong>${m(b.total)}</strong><button class="delete" data-del="${e(b.id)}">Delete</button></div>`).join(""):'<p class="empty">No saved BOM records yet.</p>';$("savedBoms").querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{if(!confirm("Delete this saved BOM?"))return;boms=boms.filter(x=>String(x.id)!==b.dataset.del);try{save(BK,boms);renderSaved()}catch{alert("Unable to update local storage.")}}))}
+
+function renderSaved(){
+  $("savedBoms").innerHTML=boms.length?boms.map(b=>`
+    <div class="project-row">
+      <div>
+        <strong>${e(b.name)}</strong><br>
+        <small>${e(b.location||"Location not set")} · ${new Date(b.created).toLocaleDateString("en-PH")}</small>
+      </div>
+      <strong>${m(b.total)}</strong>
+      <button type="button" data-view="${e(b.id)}">View</button>
+      <button class="delete" data-del="${e(b.id)}">Delete</button>
+    </div>
+  `).join(""):'<p class="empty">No saved BOM records yet.</p>';
+
+  $("savedBoms").querySelectorAll("[data-view]").forEach(button=>{
+    button.addEventListener("click",()=>{
+      const record=boms.find(x=>String(x.id)===button.dataset.view);
+      if(!record)return alert("Saved BOM record not found.");
+      showSavedBom(record);
+    });
+  });
+
+  $("savedBoms").querySelectorAll("[data-del]").forEach(button=>{
+    button.addEventListener("click",()=>{
+      if(!confirm("Delete this saved BOM?"))return;
+      boms=boms.filter(x=>String(x.id)!==button.dataset.del);
+      try{
+        save(BK,boms);
+        renderSaved();
+      }catch{
+        alert("Unable to update local storage.");
+      }
+    });
+  });
+}
+
+function showSavedBom(record){
+  const rows=(record.items||[]).map(x=>`
+    <tr>
+      <td>${e(x.name)}</td>
+      <td>${e(x.description)}</td>
+      <td>${e(x.quantity)}</td>
+      <td>${e(x.unit)}</td>
+      <td>${m(n(x.price))}</td>
+      <td>${m(n(x.quantity)*n(x.price))}</td>
+    </tr>
+  `).join("");
+
+  const s=record.roofSurvey||{};
+
+  $("savedBomViewerContent").innerHTML=`
+    <h2>${e(record.name)}</h2>
+    <p><b>Location:</b> ${e(record.location||"Not specified")}</p>
+    <p><b>Saved:</b> ${new Date(record.created).toLocaleString("en-PH")}</p>
+
+    <h3>Roof Structure Site Survey</h3>
+    <p><b>Status:</b> ${e(s.status||"Not recorded")}</p>
+    <p><b>Roof profile:</b> ${e(s.profile||"Not recorded")}</p>
+    <p><b>Purlin type:</b> ${e(s.purlinType||"Not recorded")}</p>
+    <p><b>Purlin spacing:</b> ${e(s.purlinSpacingM||"Not recorded")} m</p>
+    <p><b>Approved rail support span:</b> ${e(s.approvedRailSupportSpanM||"Not recorded")} m</p>
+    <p><b>Attachment:</b> ${e(s.attachment||"Not recorded")}</p>
+    <p><b>Survey notes:</b> ${e(s.notes||"None recorded")}</p>
+
+    <h3>Bill of Materials</h3>
+    <table>
+      <thead>
+        <tr><th>Item</th><th>Description</th><th>Qty</th><th>Unit</th><th>Unit price</th><th>Total</th></tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+
+    <h3>Project Cost</h3>
+    <p>Equipment: <b>${m(record.materialCost)}</b></p>
+    <p>Markup: <b>${m(record.markup)}</b></p>
+    <p>Labor: <b>${m(record.labor)}</b></p>
+    <p>Transportation: <b>${m(record.transport)}</b></p>
+    <h3>Project Total: ${m(record.total)}</h3>
+  `;
+
+  $("savedBomViewer").hidden=false;
+  $("savedBomViewer").scrollIntoView({behavior:"smooth"});
+}
+
 function printDoc(){
   if(!active) return alert("Load a saved PV design first.");
   const t=totals();
