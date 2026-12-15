@@ -71,15 +71,88 @@ items.push(item(name,[x.brand,x.model,x.description].filter(Boolean).join(" "),n
 function importQueue(){let q=read(QK);if(!q.length)return;let count=q.length;q.forEach(addRef);try{save(QK,[])}catch{}$("bomQueueNotice").innerHTML=`<p class="note">Imported ${count} queued catalog reference(s). Matching BOM lines were reused where possible. Review quantities and prices.</p>`;renderItems()}
 function searchCatalog(){catalog=read(CK);let q=$("bomCatalogSearch").value.trim().toLowerCase(),found=catalog.filter(x=>!q||[x.name,x.item,x.brand,x.model,x.category,x.description].join(" ").toLowerCase().includes(q)).slice(0,12);$("bomCatalogResults").innerHTML=found.length?found.map((x,i)=>{let s=matchRef(x),p=s?n(s.price??s.unitPrice):n(x.price??x.unitPrice);return`<div class="project-row"><div><strong>${e(x.name||x.item||"Catalog item")}</strong><br><small>${e([x.brand,x.model,x.supplier].filter(Boolean).join(" · ")||"Catalog reference")} — ${p?m(p):"Price not verified"}</small></div><button data-add="${i}">Add / Match</button></div>`}).join(""):'<p class="empty">No matching saved supplier reference. Add one in Philippine PV Catalog or enter manually.</p>';$("bomCatalogResults").querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>{addRef(found[Number(b.dataset.add)]);renderItems()}))}
 function renderSaved(){$("savedBoms").innerHTML=boms.length?boms.map(b=>`<div class="project-row"><div><strong>${e(b.name)}</strong><br><small>${e(b.location||"Location not set")} · ${new Date(b.created).toLocaleDateString("en-PH")}</small></div><strong>${m(b.total)}</strong><button class="delete" data-del="${e(b.id)}">Delete</button></div>`).join(""):'<p class="empty">No saved BOM records yet.</p>';$("savedBoms").querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{if(!confirm("Delete this saved BOM?"))return;boms=boms.filter(x=>String(x.id)!==b.dataset.del);try{save(BK,boms);renderSaved()}catch{alert("Unable to update local storage.")}}))}
-function printDoc(){let t=totals(),rows=items.map(x=>`<tr><td>${e(x.name)}</td><td>${e(x.description)}</td><td>${n(x.quantity)} ${e(x.unit)}</td><td>${m(x.price)}</td><td>${m(n(x.quantity)*n(x.price))}</td><td>${e(x.basis)}</td></tr>`).join(""),date=new Date().toLocaleDateString("en-PH",{year:"numeric",month:"long",day:"numeric"}),w=window.open("","_blank");if(!w)return alert("Allow pop-ups to print or save as PDF.");
-w.document.open();w.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LiRod SolarPower Pro - BOM</title><style>*{box-sizing:border-box}body{font:12px Arial;color:#20343b;padding:24px}.brand{display:flex;align-items:center;gap:16px;border-bottom:3px solid #174b42;padding-bottom:14px}.brand img{width:90px;height:90px;object-fit:contain}.brand h1{color:#174b42;margin:0;font-size:23px}.brand p{margin:5px 0}h2{color:#174b42;margin:20px 0 8px}.meta{line-height:1.7;margin:14px 0}table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:10px}th,td{border:1px solid #b9c7c3;padding:6px;vertical-align:top;overflow-wrap:anywhere}th{background:#edf3ef;text-align:left}.totals{margin:16px 0 0 auto;max-width:310px;line-height:1.9}.grand{font-size:21px;color:#174b42;border-top:2px solid #174b42;padding-top:7px;font-weight:bold}.notes{background:#f2f7f3;padding:10px;margin-top:16px;font-size:10px;white-space:pre-line}.disclaimer{font-size:9px;color:#65777c;border-top:1px solid #ccd6d2;padding-top:10px;margin-top:18px}@page{size:A4;margin:12mm}@media print{body{padding:0}}</style></head><body>
-<header class="brand"><img src="${logo}" alt="LiRod SolarPower Pro logo"><div><h1>LiRod SolarPower Pro</h1><p>LiRod Solar Power · Solar PV Installation Services</p><p><b>POWER YOUR HOME. SAVE MORE. GO SOLAR!</b></p></div></header>
-<h2>Bill of Materials</h2><div class="meta"><b>Project:</b> ${e(active.name||"PV Project")}<br><b>System:</b> ${n(active.installedKwp).toFixed(2)} kWp · ${n(active.panelCount)} × ${n(active.watts)} W panels<br><b>Location:</b> ${e(active.location||"Not specified")}<br><b>Roof:</b> ${e($("bomRoof").value)}<br><b>Prepared:</b> ${date}</div>
-<table><thead><tr><th style="width:15%">Item</th><th style="width:20%">Description</th><th style="width:9%">Qty</th><th style="width:12%">Unit price</th><th style="width:13%">Line total</th><th style="width:31%">Quantity basis</th></tr></thead><tbody>${rows}</tbody></table>
-<div class="totals">Equipment: ${m(t.materialCost)}<br>Markup (${t.markupRate}%): ${m(t.markup)}<br>Labor: ${m(t.labor)}<br>Transportation: ${m(t.transport)}<div class="grand">Estimated total: ${m(t.total)}</div></div>
-<div class="notes"><b>Mounting layout estimate</b>\n${e($("bomMountResult").innerText)}\n\n<b>Electrical route estimate</b>\n${e($("bomElectricalResult").innerText)}</div>
-<p class="disclaimer"><b>Engineering disclaimer:</b> Preliminary material takeoff and costing only. Not a signed electrical/structural design or final procurement schedule. Verify manufacturer datasheets, electrical calculations, protection coordination, grounding, roof structure, mounting instructions, site measurements and supplier quotations before procurement and installation.</p>
-<script>window.addEventListener("load",()=>{let im=document.querySelector(".brand img");if(im.complete)window.print();else im.onload=()=>window.print()});</script></body></html>`);w.document.close()}
+function printDoc(){
+  if(!active) return alert("Load a saved PV design first.");
+  const t=totals();
+  const rows=items.map(x=>`
+    <tr>
+      <td>${e(x.name)}</td>
+      <td>${e(x.description)}</td>
+      <td>${e(x.quantity)}</td>
+      <td>${e(x.unit)}</td>
+      <td>${m(n(x.price))}</td>
+      <td>${m(n(x.quantity)*n(x.price))}</td>
+      <td>${e(x.basis)}</td>
+    </tr>
+  `).join("");
+  const w=window.open("","_blank");
+  if(!w) return alert("Please allow pop-ups to print the BOM.");
+  w.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="UTF-8">
+      <title>LiRod SolarPower Pro - Bill of Materials</title>
+      <style>
+        body{font-family:Arial,sans-serif;color:#263b40;margin:30px}
+        header{display:flex;align-items:center;gap:20px;border-bottom:5px solid #174b42;padding-bottom:20px}
+        header img{width:150px;height:auto;object-fit:contain}
+        h1,h2{color:#174b42}
+        .details{line-height:1.8;margin:20px 0}
+        table{width:100%;border-collapse:collapse;font-size:11px}
+        th,td{border:1px solid #b9c8c3;padding:7px;text-align:left}
+        th{background:#edf4ef}
+        .totals{margin-top:20px;line-height:2}
+        .grand{font-size:24px;font-weight:bold;color:#174b42;border-top:2px solid #174b42;padding-top:10px}
+        .note{font-size:10px;color:#687b78;margin-top:25px}
+        @media print{body{margin:12mm}}
+      </style>
+    </head>
+    <body>
+      <header>
+        <img src="${logo}" alt="LiRod Solar Power logo">
+        <div>
+          <h1>LiRod SolarPower Pro</h1>
+          <p>LiRod Solar Power · Solar PV Installation Services</p>
+          <b>POWER YOUR HOME. SAVE MORE. GO SOLAR!</b>
+        </div>
+      </header>
+      <h2>Bill of Materials</h2>
+      <div class="details">
+        <b>Project:</b> ${e(active.name||"PV Project")}<br>
+        <b>Location:</b> ${e(active.location||"Not specified")}<br>
+        <b>Prepared:</b> ${new Date().toLocaleDateString()}
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Item</th><th>Description</th><th>Qty</th>
+            <th>Unit</th><th>Unit price</th>
+            <th>Line total</th><th>Quantity basis</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div class="totals">
+        Equipment cost: <b>${m(t.materialCost)}</b><br>
+        Equipment markup (${t.markupRate}%): <b>${m(t.markup)}</b><br>
+        Labor: <b>${m(t.labor)}</b><br>
+        Transportation: <b>${m(t.transport)}</b>
+        <div class="grand">Project Total: ${m(t.total)}</div>
+      </div>
+      <p class="note">
+        Preliminary material takeoff only. Verify electrical design,
+        equipment ratings, site measurements and supplier prices before
+        procurement and installation.
+      </p>
+      <script>
+        window.onload=()=>setTimeout(()=>window.print(),700);
+      <\/script>
+    </body>
+    </html>
+  `);
+  w.document.close();
+}
 $("loadBomDesign").addEventListener("click",loadDesign);$("addBomItem").addEventListener("click",()=>{items.push(item("New material","",1,"pcs","Quantity entered by user"));renderItems()});$("bomCatalogSearch").addEventListener("input",searchCatalog);
 ["bomMarkup","bomLabor","bomTransport"].forEach(id=>$(id).addEventListener("input",updateTotals));
 ["bomPPR","bomRows","bomLen","bomWid","bomRailLines","bomRailStock","bomOrientation","bomRoof"].forEach(id=>{ $(id).addEventListener("input",mountCalc);$(id).addEventListener("change",mountCalc)});
