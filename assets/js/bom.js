@@ -275,7 +275,21 @@ function printDoc(){
       <td>${e(x.basis)}</td>
     </tr>
   `).join("");
-  const s=active.roofSurvey||{};
+  const s={
+status:$("roofSurveyStatus").value,
+profile:$("roofSurveyProfile").value,
+sheetThicknessMm:n($("roofSurveySheetThickness").value),
+purlinType:$("roofSurveyPurlinType").value,
+purlinWidthMm:n($("roofSurveyPurlinWidth").value),
+purlinDepthMm:n($("roofSurveyPurlinDepth").value),
+purlinThicknessMm:n($("roofSurveyPurlinThickness").value),
+purlinSpacingM:n($("roofSurveyPurlinSpacing").value),
+approvedRailSupportSpanM:n($("roofSurveyApprovedSpan").value),
+attachment:$("roofSurveyAttachment").value,
+surveyedBy:$("roofSurveyBy").value,
+surveyDate:$("roofSurveyDate").value,
+notes:$("roofSurveyNotes").value
+};
 const surveyHtml=`
 <h2>Roof Structure Site Survey</h2>
 <table>
