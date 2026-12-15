@@ -550,7 +550,13 @@ function printSavedDoc(){
 
   w.document.close();
   w.focus();
-  w.setTimeout(()=>w.print(),700);
+  const logo=w.document.querySelector("img");
+if(logo && !logo.complete){
+  logo.onload=()=>w.print();
+  logo.onerror=()=>w.print();
+}else{
+  w.setTimeout(()=>w.print(),500);
+}
 }
 
 $("printSavedBom").addEventListener("click",printSavedDoc);
