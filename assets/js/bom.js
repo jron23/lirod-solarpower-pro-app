@@ -20,7 +20,7 @@ root.innerHTML=`
 <label>Stock rail length (m)<input id="bomRailStock" type="number" min=".1" step=".1" value="4.2"></label>
 <label>Maximum support spacing (m)<input id="bomSupportSpacing" type="number" min=".1" step=".1" placeholder="Manufacturer specification"></label>
 <label>Fasteners per roof foot / hook<input id="bomFastenersPerFoot" type="number" min="1" step="1" value="2"></label>
-</div>
+<div id="bomMountResult" class="panel"></div></div>
 <div class="panel"><h2>3. Electrical route and design inputs</h2><div class="fields">
 <label>PV cable route one-way (m)<input id="bomPvRoute" type="number" min="0" step=".1"></label><label>PV cable allowance (%)<input id="bomPvAllow" type="number" min="0" max="100" value="0"></label>
 <label>AC cable route one-way (m)<input id="bomAcRoute" type="number" min="0" step=".1"></label><label>AC cable allowance (%)<input id="bomAcAllow" type="number" min="0" max="100" value="0"></label>
