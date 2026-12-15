@@ -103,6 +103,7 @@ root.innerHTML=`
   <button type="button" id="printSavedBom">Print / Save PDF</button>
   <button type="button" id="closeSavedBomViewer">Close</button>
   </div>
+  </div>
   <div id="savedBomViewerContent"></div>
 </div>
 <p class="note"><b>Engineering safety:</b> Preliminary material takeoff only, not a signed electrical or structural design. Verify datasheets, string voltage/current, conductor ampacity and voltage drop, protection coordination, grounding, roof structure, wind loading, mounting instructions and applicable Philippine requirements before procurement or installation.</p>`;
