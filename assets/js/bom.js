@@ -65,9 +65,85 @@ const map={"PV DC Cable":[pv,"Two conductors × measured one-way route × entere
 Object.entries(map).forEach(([name,v])=>syncDerived(name,Number(v[0].toFixed(2)),v[1]));let s=n($("bomStrings").value);$("bomElectricalResult").innerHTML=`<small>ELECTRICAL ROUTE TAKEOFF</small><p>PV cable pair: <b>${pv.toFixed(2)} m</b><br>AC route takeoff: <b>${ac.toFixed(2)} m</b><br>Designed strings entered: <b>${s||"Not specified"}</b></p><small>No conductor or protection ratings are calculated.</small>`;updateTotals()}
 function loadDesign(){designs=read(DK);active=designs.find(d=>String(d.id)===$("bomDesign").value)||null;if(!active){$("bomDesignInfo").innerHTML='<p class="empty">Select a valid saved design.</p>';items=[];renderItems();return}items=defaults(active);$("bomDesignInfo").innerHTML=`<div class="result"><small>LOADED PV DESIGN</small><strong>${n(active.installedKwp).toFixed(2)} kWp</strong><p>${e(active.name||"Untitled")}<br>${e(active.location||"Location not set")}<br>${n(active.panelCount)} × ${n(active.watts)} W panels</p></div>`;
 ["bomPPR","bomRows","bomLen","bomWid","bomPvRoute","bomAcRoute","bomStrings","bomDcIso","bomDcSpd","bomAcBrk","bomAcSpd"].forEach(id=>$(id).value="");["bomPvAllow","bomAcAllow"].forEach(id=>$(id).value="0");$("bomRailLines").value="2";$("bomRailStock").value="4.2";$("bomRoof").value="Not specified";$("bomMountResult").innerHTML="<small>MOUNTING TAKEOFF</small><p>Enter module dimensions and panel layout.</p>";$("bomElectricalResult").innerHTML="<small>ELECTRICAL TAKEOFF</small><p>Enter measured routes and confirmed design quantities.</p>";renderItems();importQueue()}
-function matchRef(x){return catalog.find(c=>same(c.name||c.item,x.name||x.item)&&(!c.category||!x.category||same(c.category,x.category))&&n(c.price??c.unitPrice)>0)}
-function addRef(x){let found=matchRef(x)||x,price=n(found.price??found.unitPrice),name=x.name||x.item||"Catalog item",old=items.find(i=>same(i.name,name));if(old){if(!n(old.price)&&price){old.price=price;old.source=found.supplier||found.source||"Saved supplier reference; verify current quote"}return}
-items.push(item(name,[x.brand,x.model,x.description].filter(Boolean).join(" "),n(x.quantity)||1,x.unit||"pcs","Added from local catalog; quantity entered by user",price,found.supplier||found.source||"Local catalog reference"))}
+// REPLACE the existing matchRef() and addRef() functions in assets/js/bom.js
+// with these versions. This fixes Solar Panels catalog matching without
+// changing the saved PV panel quantity.
+
+function matchRef(x){
+  const key = String(x.name || x.item || "").trim().toLowerCase();
+  const category = String(x.category || "").trim().toLowerCase();
+
+  return catalog.find(c => {
+    const savedName = String(c.name || c.item || "").trim().toLowerCase();
+    const savedCategory = String(c.category || "").trim().toLowerCase();
+    const sameName = savedName === key;
+    const sameSolarPanelCategory =
+      category.includes("solar panel") &&
+      savedCategory.includes("solar panel");
+    const price = Number(c.price ?? c.unitPrice ?? 0);
+
+    return (sameName || sameSolarPanelCategory) &&
+      Number.isFinite(price) && price > 0;
+  });
+}
+
+function addRef(x){
+  const name = x.name || x.item || "Catalog item";
+  const category = String(x.category || "").toLowerCase();
+  const isSolarPanel =
+    category.includes("solar panel") ||
+    String(name).toLowerCase().includes("solar panel") ||
+    String(name).toLowerCase().includes("n-type");
+
+  // Map supplier solar-panel records to the existing BOM panel row.
+  // Keep the quantity calculated from the saved PV design.
+  const target = isSolarPanel
+    ? items.find(i => same(i.name, "Solar PV Module"))
+    : items.find(i => same(i.name, name));
+
+  const savedRef = matchRef(x);
+  const sourceRecord = savedRef || x;
+  const rawPrice = sourceRecord.price ?? sourceRecord.unitPrice;
+  const price = Number(rawPrice);
+  const hasPrice = rawPrice !== null && rawPrice !== "" &&
+    Number.isFinite(price) && price > 0;
+
+  const supplier = sourceRecord.supplier || x.supplier || "";
+  const brand = sourceRecord.brand || x.brand || "";
+  const model = sourceRecord.model || x.model || "";
+  const priceDate = sourceRecord.date || x.date || "";
+  const source = [
+    supplier ? "Supplier: " + supplier : "",
+    brand ? "Brand: " + brand : "",
+    model ? "Model: " + model : "",
+    priceDate ? "Price date: " + priceDate : "",
+    sourceRecord.source || x.source || ""
+  ].filter(Boolean).join(" Â· ");
+
+  if (target) {
+    // Do not overwrite quantity, unit or engineering quantity basis.
+    if (hasPrice) target.price = price;
+    const details = [brand, model, x.description || sourceRecord.notes]
+      .filter(Boolean).join(" Â· ");
+    if (details) target.description = details;
+    if (source) target.source = source;
+    target.priceVerified = hasPrice;
+    renderItems();
+    return;
+  }
+
+  items.push(item(
+    name,
+    [brand, model, x.description || sourceRecord.notes].filter(Boolean).join(" Â· "),
+    Number(x.quantity) > 0 ? Number(x.quantity) : 1,
+    x.unit || "pcs",
+    "Added from local supplier catalog; verify quantity and current quote",
+    hasPrice ? price : 0,
+    source || "Local catalog reference"
+  ));
+  renderItems();
+}
+
 function importQueue(){let q=read(QK);if(!q.length)return;let count=q.length;q.forEach(addRef);try{save(QK,[])}catch{}$("bomQueueNotice").innerHTML=`<p class="note">Imported ${count} queued catalog reference(s). Matching BOM lines were reused where possible. Review quantities and prices.</p>`;renderItems()}
 function searchCatalog(){catalog=read(CK);let q=$("bomCatalogSearch").value.trim().toLowerCase(),found=catalog.filter(x=>!q||[x.name,x.item,x.brand,x.model,x.category,x.description].join(" ").toLowerCase().includes(q)).slice(0,12);$("bomCatalogResults").innerHTML=found.length?found.map((x,i)=>{let s=matchRef(x),p=s?n(s.price??s.unitPrice):n(x.price??x.unitPrice);return`<div class="project-row"><div><strong>${e(x.name||x.item||"Catalog item")}</strong><br><small>${e([x.brand,x.model,x.supplier].filter(Boolean).join(" · ")||"Catalog reference")} — ${p?m(p):"Price not verified"}</small></div><button data-add="${i}">Add / Match</button></div>`}).join(""):'<p class="empty">No matching saved supplier reference. Add one in Philippine PV Catalog or enter manually.</p>';$("bomCatalogResults").querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>{addRef(found[Number(b.dataset.add)]);renderItems()}))}
 function renderSaved(){$("savedBoms").innerHTML=boms.length?boms.map(b=>`<div class="project-row"><div><strong>${e(b.name)}</strong><br><small>${e(b.location||"Location not set")} · ${new Date(b.created).toLocaleDateString("en-PH")}</small></div><strong>${m(b.total)}</strong><button class="delete" data-del="${e(b.id)}">Delete</button></div>`).join(""):'<p class="empty">No saved BOM records yet.</p>';$("savedBoms").querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{if(!confirm("Delete this saved BOM?"))return;boms=boms.filter(x=>String(x.id)!==b.dataset.del);try{save(BK,boms);renderSaved()}catch{alert("Unable to update local storage.")}}))}
