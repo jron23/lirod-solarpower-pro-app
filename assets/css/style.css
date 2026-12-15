@@ -517,3 +517,59 @@ footer {
 
   .connection { font-size: 9px; }
 }
+
+/* Saved BOM Viewer — responsive mobile layout */
+#savedBomViewer {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+#savedBomViewer .section-title {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+}
+
+.saved-viewer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+
+#savedBomViewerContent {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+#savedBomViewerContent table {
+  width: 100%;
+  min-width: 650px;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+#savedBomViewerContent th,
+#savedBomViewerContent td {
+  padding: 8px;
+  border: 1px solid #d8e2df;
+  text-align: left;
+  vertical-align: top;
+}
+
+@media (max-width: 680px) {
+  #savedBomViewer {
+    padding: 14px;
+  }
+
+  #savedBomViewerContent {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
