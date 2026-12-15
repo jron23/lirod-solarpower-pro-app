@@ -500,5 +500,54 @@ surveyDate:$("roofSurveyDate").value,
 notes:$("roofSurveyNotes").value
 },mountingInputs:{orientation:$("bomOrientation").value,panelsPerRow:n($("bomPPR").value),rows:n($("bomRows").value),moduleLengthMm:n($("bomLen").value),moduleWidthMm:n($("bomWid").value),railLines:n($("bomRailLines").value),railStockLengthM:n($("bomRailStock").value),supportSpacingM:n($("bomSupportSpacing").value),fastenersPerFoot:n($("bomFastenersPerFoot").value)},engineeringInputs:{pvRouteM:n($("bomPvRoute").value),pvAllowance:n($("bomPvAllow").value),acRouteM:n($("bomAcRoute").value),acAllowance:n($("bomAcAllow").value),strings:n($("bomStrings").value)},items:JSON.parse(JSON.stringify(items)),...t,created:new Date().toISOString()};boms.unshift(record);try{save(BK,boms);renderSaved();alert("BOM saved on this device.")}catch{boms.shift();alert("Unable to save BOM.")}});
 $("printBom").addEventListener("click",()=>{if(!active)return alert("Load a saved PV design first.");printDoc()});
+
+function printSavedDoc(){
+  if(!savedRecordToPrint){
+    alert("Open a saved BOM record first.");
+    return;
+  }
+
+  const w=window.open("","_blank");
+  if(!w){
+    alert("Please allow pop-ups for this site, then try again.");
+    return;
+  }
+
+  w.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="UTF-8">
+      <title>LiRod Saved BOM</title>
+      <style>
+        body{font-family:Arial,sans-serif;margin:24px;color:#263b40}
+        h2,h3{color:#174b42}
+        table{width:100%;border-collapse:collapse;font-size:12px}
+        th,td{border:1px solid #b9c8c3;padding:8px;text-align:left}
+        th{background:#edf4ef}
+        p{line-height:1.6}
+        @media print{body{margin:12mm}}
+      </style>
+    </head>
+    <body>
+      <h1>LiRod SolarPower Pro</h1>
+      ${$("savedBomViewerContent").innerHTML}
+      <script>
+        window.onload=()=>setTimeout(()=>window.print(),500);
+      <\/script>
+    </body>
+    </html>
+  `);
+
+  w.document.close();
+}
+
+$("printSavedBom").addEventListener("click",printSavedDoc);
+
+$("closeSavedBomViewer").addEventListener("click",()=>{
+  $("savedBomViewer").hidden=true;
+  savedRecordToPrint=null;
+});
+
 renderItems();searchCatalog();renderSaved();
 })();
