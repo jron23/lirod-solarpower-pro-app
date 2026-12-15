@@ -5,7 +5,7 @@ const root=document.getElementById("view-bom");if(!root)return;
 const $=id=>document.getElementById(id),n=v=>Math.max(0,Number(v)||0),m=v=>"₱"+Number(v||0).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
 const e=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const read=k=>{try{let x=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(x)?x:[]}catch{return[]}},save=(k,x)=>localStorage.setItem(k,JSON.stringify(x)),same=(a,b)=>String(a||"").trim().toLowerCase()===String(b||"").trim().toLowerCase();
-let designs=read(DK),boms=read(BK),catalog=read(CK),items=[],active=null;
+let designs=read(DK),boms=read(BK),catalog=read(CK),items=[],active=null,savedRecordToPrint=null;
 const logo=new URL("lirod-logo.png",location.href).href;
 root.innerHTML=`
 <div class="page-heading"><div><p class="eyebrow">ENGINEERING MATERIAL TAKEOFF · APP-002</p><h1>Automatic Bill of Materials</h1><p class="muted">Layout-based mounting estimates, measured cable takeoff and branded documents.</p></div></div>
