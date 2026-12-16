@@ -130,16 +130,54 @@ item("Grounding / Bonding","Conductors and earth accessories",0,"lot","Requires 
 item("PV Connectors / Labels / Consumables","Verify compatibility and installation needs",0,"lot","Provisional allowance")
 ]}
 function totals(){let cost=items.reduce((s,x)=>s+n(x.quantity)*n(x.price),0),rate=n($("bomMarkup").value),markup=cost*rate/100,labor=n($("bomLabor").value),transport=n($("bomTransport").value);return{materialCost:cost,markupRate:rate,markup,labor,transport,total:cost+markup+labor+transport}}
+function pricingAudit(list=items){
+  const active=list.filter(x=>n(x.quantity)>0);
+  const missing=active.filter(x=>n(x.price)<=0).map(x=>x.name);
+  const unverified=active.filter(x=>n(x.price)>0&&x.priceVerified!==true).map(x=>x.name);
+  return {
+    missing,
+    unverified,
+    ready:missing.length===0&&unverified.length===0,
+    status:missing.length===0&&unverified.length===0
+      ?"READY FOR QUOTATION"
+      :"DRAFT — PRICING INCOMPLETE"
+  };
+}
 function syncDerived(name, quantity, basis, unit) {
 let index=items.findIndex(x=>x.name===name);if(index<0)return;
 items[index].quantity=quantity;items[index].basis=basis;if(unit)items[index].unit=unit;
 let row=$("bomItems").querySelector(`[data-i="${index}"]`);
 if(row){let q=row.querySelector('[data-f="quantity"]'),u=row.querySelector('[data-f="unit"]');if(q)q.value=quantity;if(u&&unit)u.value=unit;}
 }
-function renderItems(){$("bomItems").innerHTML=items.map((x,i)=>`<div class="panel bom-line" data-i="${i}"><label>Material / Equipment<input data-f="name" value="${e(x.name)}"></label><label>Description<input data-f="description" value="${e(x.description)}"></label><div class="fields"><label>Quantity<input data-f="quantity" type="number" min="0" step=".01" value="${n(x.quantity)}"></label><label>Unit<input data-f="unit" value="${e(x.unit)}"></label><label>Unit price (₱)<input data-f="price" type="number" min="0" step=".01" value="${n(x.price)}"></label><label>Line total<input disabled value="${m(n(x.quantity)*n(x.price))}"></label></div><p class="muted"><b>Quantity basis:</b> ${e(x.basis)}<br><b>Price status:</b> ${x.price>0?"Source price — verify current supplier quote":"Unverified / not supplied"}${x.source?`<br><b>Source:</b> ${e(x.source)}`:""}</p><button class="delete" data-remove="${i}">Remove item</button></div>`).join("");
+function renderItems(){$("bomItems").innerHTML=items.map((x,i)=>`<div class="panel bom-line" data-i="${i}"><label>Material / Equipment<input data-f="name" value="${e(x.name)}"></label><label>Description<input data-f="description" value="${e(x.description)}"></label><div class="fields"><label>Quantity<input data-f="quantity" type="number" min="0" step=".01" value="${n(x.quantity)}"></label><label>Unit<input data-f="unit" value="${e(x.unit)}"></label><label>Unit price (₱)<input data-f="price" type="number" min="0" step=".01" value="${n(x.price)}"></label><label>Line total<input disabled value="${m(n(x.quantity)*n(x.price))}"></label></div><p class="muted"><b>Quantity basis:</b> ${e(x.basis)}<br><b>Price status:</b> ${n(x.price)<=0?"UNPRICED":x.priceVerified===true?"PRICED — supplier details recorded":"NEEDS VERIFICATION"}${x.source?`<br><b>Source:</b> ${e(x.source)}`:""}</p><button class="delete" data-remove="${i}">Remove item</button></div>`).join("");
 $("bomItems").querySelectorAll("[data-f]").forEach(el=>el.addEventListener("input",()=>{let x=items[Number(el.closest("[data-i]").dataset.i)],f=el.dataset.f;x[f]=["quantity","price"].includes(f)?n(el.value):el.value;updateTotals()}));
 $("bomItems").querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{items.splice(Number(b.dataset.remove),1);renderItems()}));updateTotals()}
-function updateTotals(){let t=totals();$("bomTotals").innerHTML=`<small>BOM COST SUMMARY</small><p>Equipment cost: <b>${m(t.materialCost)}</b></p><p>Equipment markup (${t.markupRate}%): <b>${m(t.markup)}</b></p><p>Labor: <b>${m(t.labor)}</b></p><p>Transportation: <b>${m(t.transport)}</b></p><hr><strong>${m(t.total)}</strong><p>Estimated project total</p><small>Unpriced items are excluded until a price is entered.</small>`;$("bomItems").querySelectorAll("[data-i]").forEach(r=>{let x=items[Number(r.dataset.i)],f=r.querySelector("input[disabled]");if(f)f.value=m(n(x.quantity)*n(x.price))})}
+
+function updateTotals(){
+  let t=totals(),a=pricingAudit();
+
+  $("bomTotals").innerHTML=`
+    <small>BOM COST SUMMARY</small>
+    <p>Pricing status: <b>${a.status}</b></p>
+    <p>Equipment cost: <b>${m(t.materialCost)}</b></p>
+    <p>Equipment markup (${t.markupRate}%): <b>${m(t.markup)}</b></p>
+    <p>Labor: <b>${m(t.labor)}</b></p>
+    <p>Transportation: <b>${m(t.transport)}</b></p>
+    <hr>
+    <strong>${m(t.total)}</strong>
+    <p>Estimated project total</p>
+    <p>Unpriced items: <b>${a.missing.length}</b></p>
+    <p>Prices needing verification: <b>${a.unverified.length}</b></p>
+    ${a.missing.length?`<p><b>Missing prices:</b> ${e(a.missing.join(", "))}</p>`:""}
+    ${a.unverified.length?`<p><b>Verify supplier details:</b> ${e(a.unverified.join(", "))}</p>`:""}
+    <small>Draft BOMs can be saved. Verify all active material prices before preparing a final customer quotation.</small>
+  `;
+
+  $("bomItems").querySelectorAll("[data-i]").forEach(r=>{
+    let x=items[Number(r.dataset.i)],f=r.querySelector("input[disabled]");
+    if(f)f.value=m(n(x.quantity)*n(x.price));
+  });
+}
 
 function mountCalc(){
 let ppr=Math.floor(n($("bomPPR").value)),
@@ -254,7 +292,7 @@ function addRef(x){
       .filter(Boolean).join(" Â· ");
     if (details) target.description = details;
     if (source) target.source = source;
-    target.priceVerified = hasPrice;
+    target.priceVerified = hasPrice && Boolean(supplier && priceDate && (sourceRecord.source || x.source));
     renderItems();
     return;
   }
@@ -479,10 +517,8 @@ $("loadBomDesign").addEventListener("click",loadDesign);$("addBomItem").addEvent
 ["bomPPR","bomRows","bomLen","bomWid","bomRailLines","bomRailStock","bomOrientation","bomRoof","bomSupportSpacing","bomFastenersPerFoot"].forEach(id=>{ $(id).addEventListener("input",mountCalc);$(id).addEventListener("change",mountCalc)});
 ["bomPvRoute","bomPvAllow","bomAcRoute","bomAcAllow","bomStrings","bomDcIso","bomDcSpd","bomAcBrk","bomAcSpd"].forEach(id=>$(id).addEventListener("input",electricalCalc));
 $("saveBom").addEventListener("click",()=>{if(!active)return alert("Load a saved PV design first.");
-let t=totals();
-if(t.materialCost<=0)return alert("Cannot save incomplete BOM: equipment cost is ₱0. Add or match a priced equipment/material item first.");
-let panel=items.find(x=>same(x.name,"Solar PV Module"));
-if(panel&&n(panel.quantity)>0&&n(panel.price)<=0)return alert("Cannot save incomplete BOM: enter or match the Solar PV Module unit price first.");
+let t=totals(),audit=pricingAudit();
+
 let record={id:String(Date.now()),name:active.name||"Untitled BOM",location:active.location||"",designId:active.id,capacityKwp:active.installedKwp,panelCount:active.panelCount,roofType:$("bomRoof").value,
 roofSurvey:{
 status:$("roofSurveyStatus").value,
@@ -498,7 +534,9 @@ attachment:$("roofSurveyAttachment").value,
 surveyedBy:$("roofSurveyBy").value,
 surveyDate:$("roofSurveyDate").value,
 notes:$("roofSurveyNotes").value
-},mountingInputs:{orientation:$("bomOrientation").value,panelsPerRow:n($("bomPPR").value),rows:n($("bomRows").value),moduleLengthMm:n($("bomLen").value),moduleWidthMm:n($("bomWid").value),railLines:n($("bomRailLines").value),railStockLengthM:n($("bomRailStock").value),supportSpacingM:n($("bomSupportSpacing").value),fastenersPerFoot:n($("bomFastenersPerFoot").value)},engineeringInputs:{pvRouteM:n($("bomPvRoute").value),pvAllowance:n($("bomPvAllow").value),acRouteM:n($("bomAcRoute").value),acAllowance:n($("bomAcAllow").value),strings:n($("bomStrings").value)},items:JSON.parse(JSON.stringify(items)),...t,created:new Date().toISOString()};boms.unshift(record);try{save(BK,boms);renderSaved();alert("BOM saved on this device.")}catch{boms.shift();alert("Unable to save BOM.")}});
+},mountingInputs:{orientation:$("bomOrientation").value,panelsPerRow:n($("bomPPR").value),rows:n($("bomRows").value),moduleLengthMm:n($("bomLen").value),moduleWidthMm:n($("bomWid").value),railLines:n($("bomRailLines").value),railStockLengthM:n($("bomRailStock").value),supportSpacingM:n($("bomSupportSpacing").value),fastenersPerFoot:n($("bomFastenersPerFoot").value)},engineeringInputs:{pvRouteM:n($("bomPvRoute").value),pvAllowance:n($("bomPvAllow").value),acRouteM:n($("bomAcRoute").value),acAllowance:n($("bomAcAllow").value),strings:n($("bomStrings").value)},items:JSON.parse(JSON.stringify(items)),pricingAudit:audit,...t,created:new Date().toISOString()};boms.unshift(record);try{save(BK,boms);renderSaved();alert(audit.ready
+  ? "Complete BOM saved. Supplier pricing checks passed."
+  : "Draft BOM saved on this device. Missing or unverified prices remain flagged; do not issue a final customer quotation yet.")}catch{boms.shift();alert("Unable to save BOM.")}});
 $("printBom").addEventListener("click",()=>{if(!active)return alert("Load a saved PV design first.");printDoc()});
 
 function printSavedDoc(){
