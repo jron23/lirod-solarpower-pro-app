@@ -243,42 +243,93 @@ function transferLoadToSizing() {
   alert("Load profile transferred to System Sizing.");
 }
 
-function printEngineeringReport(type) {
-  const result = type === "load"
-    ? records.loads[0]
-    : records.systems[0];
 
-  if (!result) {
-    alert("Calculate a result before printing.");
+function printEngineeringReport(type) {
+  const system = records.systems[0];
+  const load = records.loads[0];
+
+  if (!system && !load) {
+    alert("Calculate the load profile or system sizing first.");
     return;
   }
 
-  const title = type === "load"
-    ? "Appliance & Load Profile Report"
-    : "Customer System Sizing Report";
+  const customer = esc(
+    system?.customer || load?.customer || "Not provided"
+  );
+  const location = esc(
+    system?.location || load?.location || "Not provided"
+  );
 
-  const details = type === "load"
-    ? `
-      <p>Daily Energy: ${result.dailyKwh.toFixed(2)} kWh</p>
-      <p>Monthly Energy: ${result.monthlyKwh.toFixed(2)} kWh</p>
-      <p>Monthly Cost: ${peso(result.monthlyCost)}</p>
-      <p>Peak Connected Load: ${result.peakWatts} W</p>
-      <p>PV Array: ${result.pvKw.toFixed(2)} kWp</p>
-      <p>Panels: ${result.panels} × ${result.panelW} W</p>
-      <h3>Appliances</h3>
-      <ul>${result.appliances.map(a =>
-        `<li>${esc(a.name)} — ${a.qty} × ${a.watts} W, ${a.hours} hours/day</li>`
-      ).join("")}</ul>
-    `
-    : `
-      <p>System Type: ${esc(result.mode)}</p>
-      <p>Daily Energy: ${result.dailyKwh} kWh</p>
-      <p>PV Array: ${result.arrayKw.toFixed(2)} kWp</p>
-      <p>Panels: ${result.panelCount} × ${result.panelW} W</p>
-      <p>Indicative Inverter: ${result.inverterKw.toFixed(2)} kW</p>
-      <p>Battery: ${result.batteryKwh.toFixed(2)} kWh</p>
-      <p>Battery Capacity: ${result.batteryAh.toFixed(1)} Ah</p>
-    `;
+  const logoUrl = new URL("lirod-logo.png", window.location.href).href;
+
+  const applianceRows = load?.appliances?.map(a => `
+    <tr>
+      <td>${esc(a.name)}</td>
+      <td>${a.qty}</td>
+      <td>${a.watts} W</td>
+      <td>${a.hours}</td>
+      <td>${a.days}</td>
+      <td>${a.monthlyKwh.toFixed(2)} kWh</td>
+    </tr>
+  `).join("") || "";
+
+  const report = `
+    <section>
+      <h2>1. Customer & Site Information</h2>
+      <p><b>Customer:</b> ${customer}</p>
+      <p><b>Installation Location:</b> ${location}</p>
+      <p><b>Report Date:</b> ${new Date().toLocaleDateString("en-PH")}</p>
+    </section>
+
+    ${load ? `
+      <section>
+        <h2>2. Appliance Load Profile</h2>
+        <p>Daily Energy: <b>${load.dailyKwh.toFixed(2)} kWh/day</b></p>
+        <p>Monthly Energy: <b>${load.monthlyKwh.toFixed(2)} kWh/month</b></p>
+        <p>Estimated Monthly Cost: <b>${peso(load.monthlyCost)}</b></p>
+        <p>Peak Connected Load: <b>${load.peakWatts.toLocaleString()} W</b></p>
+        <h3>Appliance Schedule</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Appliance</th><th>Qty</th><th>Watts</th>
+              <th>Hours/day</th><th>Days/month</th><th>Energy/month</th>
+            </tr>
+          </thead>
+          <tbody>${applianceRows}</tbody>
+        </table>
+      </section>
+    ` : ""}
+
+    ${system ? `
+      <section>
+        <h2>3. PV System Sizing</h2>
+        <p>System Type: <b>${esc(system.mode)}</b></p>
+        <p>Daily Energy Requirement: <b>${system.dailyKwh.toFixed(2)} kWh/day</b></p>
+        <p>Peak Load: <b>${system.peakLoad.toFixed(2)} kW</b></p>
+        <p>Peak Sun Hours: <b>${system.psh}</b></p>
+        <p>Performance Ratio: <b>${system.pr}%</b></p>
+        <p>PV Array: <b>${system.arrayKw.toFixed(2)} kWp</b></p>
+        <p>Solar Panels: <b>${system.panelCount} × ${system.panelW} W</b></p>
+        <p>Indicative Inverter: <b>${system.inverterKw.toFixed(2)} kW</b></p>
+        <p>Battery Capacity: <b>${system.batteryKwh.toFixed(2)} kWh</b></p>
+        <p>Battery Bank: <b>${system.batteryAh.toFixed(1)} Ah at 51.2 V</b></p>
+      </section>
+    ` : ""}
+
+    <section>
+      <h2>4. Engineering Notes & Assumptions</h2>
+      <ul>
+        <li>Results are preliminary planning estimates.</li>
+        <li>Confirm actual appliance nameplates and operating schedules.</li>
+        <li>Verify inverter continuous and surge ratings.</li>
+        <li>Verify battery usable capacity, BMS limits and autonomy.</li>
+        <li>Check PV module Voc, Vmp, Isc and string limits against inverter specifications.</li>
+        <li>Complete protection, grounding, cable and structural calculations before installation.</li>
+        <li>Confirm applicable Philippine electrical and utility requirements.</li>
+      </ul>
+    </section>
+  `;
 
   const win = window.open("", "_blank");
   if (!win) {
@@ -288,24 +339,82 @@ function printEngineeringReport(type) {
 
   win.document.write(`
     <!doctype html>
-    <html><head><title>${title}</title>
-    <style>
-      body{font-family:Arial,sans-serif;padding:28px;color:#222}
-      h1{font-size:22px}p{margin:10px 0}
-      @media print{button{display:none}}
-    </style></head><body>
-    <h1>LiRod SolarPower Pro</h1>
-    <h2>${title}</h2>
-    <p>Customer: ${esc(result.customer)}</p>
-    function initializeCustomerEngineering() {
-    <p>Location: ${esc(result.location)}</p>
-    ${details}
-    <p><small>Preliminary engineering estimate. Verify all site and equipment details before installation.</small></p>
-    <button onclick="window.print()">Print / Save PDF</button>
-    </body></html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>LiRod Professional System Sizing Report</title>
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          color: #20343a;
+          margin: 28px;
+          line-height: 1.5;
+        }
+        header {
+          display: flex;
+          align-items: center;
+          gap: 18px;
+          border-bottom: 3px solid #174f45;
+          padding-bottom: 16px;
+        }
+        header img { width: 90px; height: auto; }
+        h1 { font-size: 22px; margin: 0; }
+        h2 {
+          color: #174f45;
+          font-size: 17px;
+          border-bottom: 1px solid #cbd8d3;
+          padding-bottom: 6px;
+        }
+        section { margin-top: 24px; }
+        table {
+          width: 100%;
+          border-collapse: collapse;
+          font-size: 11px;
+        }
+        th, td {
+          border: 1px solid #ccd6d2;
+          padding: 7px;
+          text-align: left;
+        }
+        th { background: #eaf2ed; }
+        .note {
+          margin-top: 28px;
+          padding: 12px;
+          background: #eef4ef;
+          font-size: 11px;
+        }
+        @media print {
+          body { margin: 15mm; }
+          button { display: none; }
+          section { break-inside: avoid; }
+        }
+      </style>
+    </head>
+    <body>
+      <header>
+        <img src="${logoUrl}" alt="LiRod Logo">
+        <div>
+          <h1>LiRod SolarPower Pro</h1>
+          <p>Professional PV System Sizing Report</p>
+        </div>
+      </header>
+
+      ${report}
+
+      <div class="note">
+        Prepared using LiRod SolarPower Pro APP-002.
+        This report is not a substitute for a verified electrical
+        design, site inspection or professional approval.
+      </div>
+
+      <p><button onclick="window.print()">Print / Save as PDF</button></p>
+    </body>
+    </html>
   `);
+
   win.document.close();
 }
+
 const QUICK_APPLIANCES = {
   led: {name:"LED Bulb", watts:10, hours:6, days:30},
   fluorescent: {name:"Fluorescent Lamp", watts:40, hours:6, days:30},
