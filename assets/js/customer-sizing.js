@@ -306,6 +306,34 @@ function printEngineeringReport(type) {
   win.document.close();
 }
 
+function initializeCustomerEngineering() {
+  const bind = (id, event, callback) => {
+    const element = $(id);
+    if (element) element.addEventListener(event, callback);
+  };
 
+  bind("csCalculate", "click", calculateSystemSizing);
+  bind("csSave", "click", saveSystemSizing);
+  bind("csPrint", "click", () => printEngineeringReport("system"));
+
+  bind("lpAddAppliance", "click", () => addApplianceRow());
+  bind("lpCalculate", "click", calculateLoadProfile);
+  bind("lpSave", "click", saveLoadProfile);
+  bind("lpTransfer", "click", transferLoadToSizing);
+  bind("lpPrint", "click", () => printEngineeringReport("load"));
+
+  if ($("lpApplianceRows") && !$("lpApplianceRows").children.length) {
+    [
+      {name:"LED Lights",qty:8,watts:10,hours:6,days:30},
+      {name:"Electric Fan",qty:2,watts:60,hours:8,days:30},
+      {name:"Refrigerator",qty:1,watts:150,hours:10,days:30},
+      {name:"Television",qty:1,watts:100,hours:5,days:30}
+    ].forEach(addApplianceRow);
+  }
+}
+
+initializeCustomerEngineering();
+
+})();
 
  
