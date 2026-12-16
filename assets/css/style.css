@@ -169,7 +169,17 @@ body {
   background: var(--green);
   color: white;
 }
-
+.secondary {
+  background: #edf5ee;
+  color: var(--navy);
+  border: 1px solid #cbded0;
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-weight: 750;
+  font-size: 12px;
+  cursor: pointer;
+  margin: 4px 2px;
+}
 .light {
   background: var(--lime);
   color: var(--navy);
