@@ -26,7 +26,9 @@
 <button class="nav-item active" data-view="dashboard">▦ Dashboard</button>
 <button class="nav-item" data-view="designer">☀ PV System Designer</button>
 <button class="nav-item" data-view="calculator">⌗ Solar Calculator</button>
-<button class="nav-item" data-view="projects">▤ Projects & Customers</button>
+<button class="nav-item" data-view="system-sizing">📐 Customer System Sizing</button>
+<button class="nav-item" data-view="load-profile">⚡ Appliance & Load Profile</button>
+ <button class="nav-item" data-view="projects">▤ Projects & Customers</button>
 <button class="nav-item" data-view="catalog">▥ Philippine PV Catalog</button>
 <button class="nav-item" data-view="bom">☷ Bill of Materials</button>
 <div class="nav-label business-label">BUSINESS MANAGEMENT</div>
@@ -69,6 +71,71 @@
 <p class="note">Preliminary estimate only. Final design must verify site conditions, load profile, inverter limits, module string voltage/current, battery requirements, protection, cable sizing, and applicable Philippine electrical requirements.</p>
 </div>
 </section>
+ <section class="view" id="view-system-sizing">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">CUSTOMER ENGINEERING</p>
+      <h1>Customer System Sizing</h1>
+      <p class="muted">Preliminary grid-tied, hybrid and off-grid sizing.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Customer Information</h2>
+    <div class="fields">
+      <label>Customer Name
+        <input id="csCustomer" placeholder="Customer name">
+      </label>
+      <label>Installation Location
+        <input id="csLocation" placeholder="City / Province">
+      </label>
+      <label>System Type
+        <select id="csSystemType">
+          <option value="grid-tied">Grid-tied</option>
+          <option value="hybrid" selected>Hybrid</option>
+          <option value="off-grid">Off-grid</option>
+        </select>
+      </label>
+      <label>Daily Energy (kWh/day)
+        <input id="csDailyKwh" type="number" min="0" step=".1" value="15">
+      </label>
+      <label>Peak Load (kW)
+        <input id="csPeakLoad" type="number" min="0" step=".1" value="3">
+      </label>
+      <label>Peak Sun Hours
+        <input id="csPsh" type="number" min=".1" step=".1" value="4.5">
+      </label>
+      <label>Performance Ratio (%)
+        <input id="csPR" type="number" min="1" max="100" value="75">
+      </label>
+      <label>Solar Panel Rating (W)
+        <input id="csPanelW" type="number" min="1" value="620">
+      </label>
+      <label>DC/AC Ratio
+        <input id="csDcAc" type="number" min=".1" step=".1" value="1.2">
+      </label>
+      <label>Battery Autonomy (days)
+        <input id="csAutonomy" type="number" min="0" step=".5" value="1">
+      </label>
+      <label>Battery Voltage (V)
+        <input id="csBatteryVoltage" type="number" min="1" step=".1" value="51.2">
+      </label>
+      <label>Battery Depth of Discharge (%)
+        <input id="csDoD" type="number" min="1" max="100" value="80">
+      </label>
+      <label>Battery Efficiency (%)
+        <input id="csBatteryEfficiency" type="number" min="1" max="100" value="90">
+      </label>
+    </div>
+
+    <button class="primary" id="csCalculate">Calculate System Size</button>
+    <button class="secondary" id="csSave">Save Sizing</button>
+    <button class="secondary" id="csPrint">Print Report</button>
+    <div class="result" id="csSizingResult">
+      Enter customer requirements and calculate.
+    </div>
+  </div>
+</section>
 <section class="view" id="view-projects">
 <div class="page-heading"><div><p class="eyebrow">CUSTOMER MANAGEMENT</p><h1>Projects & Customers</h1><p class="muted">Create and manage local project records.</p></div></div>
 <div class="panel"><h2>New project</h2><form id="projectForm">
@@ -85,11 +152,80 @@
 <section class="view" id="view-inventory"><div class="page-heading"><div><p class="eyebrow">OPERATIONS</p><h1>Inventory & Suppliers</h1><p class="muted">Stock and supplier module foundation.</p></div></div><div class="panel"><h2>Inventory workspace</h2><p>Inventory records, supplier directory, stock movements, and reorder levels are planned for a later milestone.</p></div></section>
 <section class="view" id="view-finance"><div class="page-heading"><div><p class="eyebrow">BUSINESS</p><h1>Finance</h1><p class="muted">Financial dashboard foundation.</p></div></div><div class="panel"><h2>Financial overview</h2><p>Project costs, payments, expenses, revenue, and profitability reporting will be connected after quotation and project costing are implemented.</p></div></section>
 <section class="view" id="view-service"><div class="page-heading"><div><p class="eyebrow">AFTER-SALES</p><h1>Maintenance & Warranty</h1><p class="muted">Service management foundation.</p></div></div><div class="panel"><h2>Service records</h2><p>Commissioning, maintenance schedules, warranty coverage, and service history are planned for a later milestone.</p></div></section>
+ <section class="view" id="view-load-profile">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">CUSTOMER ENERGY AUDIT</p>
+      <h1>Appliance & Load Profile Builder</h1>
+      <p class="muted">Build a detailed household appliance consumption profile.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Customer Information</h2>
+    <div class="fields">
+      <label>Customer Name
+        <input id="lpCustomer" placeholder="Customer name">
+      </label>
+      <label>Location
+        <input id="lpLocation" placeholder="City / Province">
+      </label>
+      <label>Electricity Rate (₱/kWh)
+        <input id="lpRate" type="number" value="12" min="0" step=".01">
+      </label>
+      <label>PV Offset Target (%)
+        <input id="lpOffset" type="number" value="100" min="1" max="100">
+      </label>
+      <label>Peak Sun Hours
+        <input id="lpPsh" type="number" value="4.5" min=".1" step=".1">
+      </label>
+      <label>Performance Ratio (%)
+        <input id="lpPR" type="number" value="75" min="1" max="100">
+      </label>
+      <label>Panel Rating (W)
+        <input id="lpPanelW" type="number" value="620" min="1">
+      </label>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Appliance List</h2>
+    <p class="muted">Edit the sample appliances or add your own equipment.</p>
+
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Appliance</th>
+            <th>Qty</th>
+            <th>Watts</th>
+            <th>Hours/day</th>
+            <th>Days/month</th>
+            <th>Priority</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="lpApplianceRows"></tbody>
+      </table>
+    </div>
+
+    <button class="secondary" id="lpAddAppliance">+ Add Appliance</button>
+    <button class="primary" id="lpCalculate">Calculate Load Profile</button>
+    <button class="secondary" id="lpSave">Save Load Profile</button>
+    <button class="secondary" id="lpTransfer">Transfer to System Sizing</button>
+    <button class="secondary" id="lpPrint">Print Report</button>
+
+    <div class="result" id="lpLoadResult">
+      Add appliances and calculate your customer's energy consumption.
+    </div>
+  </div>
+</section>
 <footer>LiRod SolarPower Pro · APP-002 · Local-first development build</footer>
 </main></div>
 <script src="assets/js/app.js"></script>
 <script src="assets/js/designer.js"></script>
 <script src="assets/js/catalog.js"></script> 
 <script src="assets/js/bom.js"></script> 
+ <script src="assets/js/customer-sizing.js"></script>
  <script src="assets/js/quotation.js"></script> 
 </body></html>
