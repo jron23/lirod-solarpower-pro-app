@@ -297,6 +297,7 @@ function printEngineeringReport(type) {
     <h1>LiRod SolarPower Pro</h1>
     <h2>${title}</h2>
     <p>Customer: ${esc(result.customer)}</p>
+    function initializeCustomerEngineering() {
     <p>Location: ${esc(result.location)}</p>
     ${details}
     <p><small>Preliminary engineering estimate. Verify all site and equipment details before installation.</small></p>
@@ -305,7 +306,41 @@ function printEngineeringReport(type) {
   `);
   win.document.close();
 }
+const QUICK_APPLIANCES = {
+  led: {name:"LED Bulb", watts:10, hours:6, days:30},
+  fluorescent: {name:"Fluorescent Lamp", watts:40, hours:6, days:30},
+  fan: {name:"Electric Fan", watts:60, hours:8, days:30},
+  aircooler: {name:"Air Cooler", watts:100, hours:6, days:30},
+  tv: {name:"LED Television", watts:100, hours:5, days:30},
+  sound: {name:"Sound System", watts:100, hours:3, days:30},
+  fridge: {name:"Refrigerator", watts:150, hours:10, days:30},
+  rice: {name:"Rice Cooker", watts:700, hours:1, days:30},
+  microwave: {name:"Microwave", watts:1200, hours:0.5, days:30},
+  kettle: {name:"Electric Kettle", watts:1500, hours:0.25, days:30},
+  induction: {name:"Induction Cooker", watts:1800, hours:1, days:30},
+  washer: {name:"Washing Machine", watts:500, hours:1, days:12},
+  iron: {name:"Electric Iron", watts:1000, hours:0.5, days:8},
+  pump: {name:"Water Pump", watts:750, hours:1, days:30},
+  heater: {name:"Water Heater", watts:1500, hours:0.5, days:30},
+  ac: {name:"Air Conditioner", watts:1000, hours:8, days:30},
+  laptop: {name:"Laptop", watts:65, hours:6, days:30},
+  desktop: {name:"Desktop Computer", watts:200, hours:6, days:30},
+  wifi: {name:"Wi-Fi Router", watts:12, hours:24, days:30},
+  charger: {name:"Phone Charger", watts:10, hours:3, days:30}
+};
 
+function addQuickAppliance() {
+  const select = $("lpQuickAppliance");
+  const preset = QUICK_APPLIANCES[select.value];
+
+  if (!preset) {
+    alert("Please select an appliance first.");
+    return;
+  }
+
+  addApplianceRow({...preset, qty:1, priority:"essential"});
+  select.value = "";
+}
 function initializeCustomerEngineering() {
   const bind = (id, event, callback) => {
     const element = $(id);
@@ -321,7 +356,7 @@ function initializeCustomerEngineering() {
   bind("lpSave", "click", saveLoadProfile);
   bind("lpTransfer", "click", transferLoadToSizing);
   bind("lpPrint", "click", () => printEngineeringReport("load"));
-
+bind("lpQuickAdd", "click", addQuickAppliance);
   if ($("lpApplianceRows") && !$("lpApplianceRows").children.length) {
     [
       {name:"LED Lights",qty:8,watts:10,hours:6,days:30},
