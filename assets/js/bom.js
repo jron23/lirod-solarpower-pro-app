@@ -317,7 +317,8 @@ function renderSaved(){
     <div class="project-row">
       <div>
         <strong>${e(b.name)}</strong><br>
-        <small>${e(b.location||"Location not set")} · ${new Date(b.created).toLocaleDateString("en-PH")}</small>
+        <small>${e(b.location||"Location not set")} · ${new Date(b.created).toLocaleDateString("en-PH")}</small><br>
+        <small><b>${e(b.pricingAudit?.status||"Saved legacy BOM — review pricing")}</b></small>
       </div>
       <strong>${m(b.total)}</strong>
       <button type="button" data-view="${e(b.id)}">View</button>
@@ -581,6 +582,7 @@ function printSavedDoc(){
        style="width:90px;height:90px;object-fit:contain">
   <h1>LiRod SolarPower Pro</h1>
 </div>
+<div style="padding:10px;margin:12px 0;border:1px solid #ccc"><strong>Pricing status:</strong> ${e(savedRecordToPrint.pricingAudit?.status||"Saved legacy BOM — review pricing")}</div>
       ${content}
     </body>
     </html>
