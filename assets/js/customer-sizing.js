@@ -314,7 +314,7 @@ function renderSavedLoadProfiles() {
       const index = Number(button.dataset.editLoad);
       const item = records.loads[index];
 
-      if (!item) return;
+      if (!item) return; editingLoadIndex = index;
 
       const body = $("lpApplianceRows");
       if (!body) {
