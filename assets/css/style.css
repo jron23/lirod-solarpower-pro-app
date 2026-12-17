@@ -642,3 +642,163 @@ footer {
 }
 
 }
+
+
+/* LiRod APP-002 — Portrait, Landscape and Desktop Fix */
+
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.main-content,
+.view,
+.panel,
+.fields,
+.page-heading {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.panel {
+  overflow: hidden;
+}
+
+input,
+select,
+textarea,
+button {
+  max-width: 100%;
+}
+
+select {
+  width: 100%;
+  min-width: 0;
+  border-radius: 8px;
+  padding: 11px;
+  font: inherit;
+  font-size: 14px;
+}
+
+#view-load-profile .panel > div[style*="overflow-x"] {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+#view-load-profile table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+#view-load-profile th,
+#view-load-profile td {
+  padding: 7px;
+  vertical-align: middle;
+}
+
+#view-load-profile td input,
+#view-load-profile td select {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 6px;
+  font-size: 13px;
+}
+
+#view-load-profile .fields > * {
+  min-width: 0;
+}
+
+@media (max-width: 680px) {
+  .topbar {
+    width: 100%;
+    gap: 8px;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .brand {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .brand span {
+    min-width: 0;
+  }
+
+  .brand strong,
+  .brand small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .connection {
+    flex: 0 1 auto;
+    white-space: nowrap;
+    font-size: 9px;
+  }
+
+  .main-content {
+    width: 100%;
+    max-width: 100%;
+    padding: 14px 10px 28px;
+  }
+
+  .panel {
+    width: 100%;
+    padding: 14px;
+  }
+
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .page-heading h1 {
+    overflow-wrap: anywhere;
+    font-size: 23px;
+  }
+
+  #view-load-profile .panel > div[style*="overflow-x"] {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+
+  #view-load-profile table {
+    min-width: 720px;
+  }
+
+  #view-load-profile .panel button {
+    margin: 5px 2px;
+    white-space: normal;
+  }
+}
+
+/* Landscape phones and small tablets */
+@media (min-width: 681px) and (max-width: 950px) {
+  .sidebar {
+    width: 190px;
+  }
+
+  .main-content {
+    margin-left: 190px;
+    padding: 18px;
+    min-width: 0;
+  }
+
+  .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
