@@ -299,22 +299,37 @@ function renderSavedLoadProfiles() {
   });
 });
 
-  container.querySelectorAll("[data-edit-load]").forEach(button => {
+    container.querySelectorAll("[data-edit-load]").forEach(button => {
     button.addEventListener("click", () => {
       const index = Number(button.dataset.editLoad);
       const item = records.loads[index];
-      const customer = prompt("Customer name:", item.customer || "");
-      if (customer === null) return;
-      const location = prompt("Installation location:", item.location || "");
-      if (location === null) return;
 
-      item.customer = customer.trim();
-      item.location = location.trim();
+      if (!item) return;
 
-      if (saveRecords()) renderSavedLoadProfiles();
+      const body = $("lpApplianceRows");
+      if (!body) {
+        alert("Load Profile editor was not found.");
+        return;
+      }
+
+      $("lpCustomer").value = item.customer || "";
+      $("lpLocation").value = item.location || "";
+
+      body.innerHTML = "";
+
+      (item.appliances || []).forEach(appliance => {
+        addApplianceRow(appliance);
+      });
+
+      const loadView = document.querySelector(
+        '[data-view="load-profile"]'
+      );
+
+      if (loadView) loadView.click();
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
   });
-
   container.querySelectorAll("[data-delete-load]").forEach(button => {
     button.addEventListener("click", () => {
       const index = Number(button.dataset.deleteLoad);
