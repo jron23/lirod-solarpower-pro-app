@@ -802,3 +802,95 @@ select {
   }
 }
 
+
+/* Mobile Appliance List — Card Layout */
+@media (max-width: 680px) {
+  #view-load-profile .panel > div[style*="overflow-x"] {
+    overflow: visible;
+    border: 0;
+  }
+
+  #view-load-profile table {
+    display: block;
+    min-width: 0;
+    width: 100%;
+    table-layout: auto;
+  }
+
+  #view-load-profile thead {
+    display: none;
+  }
+
+  #view-load-profile tbody {
+    display: block;
+    width: 100%;
+  }
+
+  #view-load-profile tbody tr {
+    display: block;
+    width: 100%;
+    margin-bottom: 14px;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+  }
+
+  #view-load-profile tbody td {
+    display: grid;
+    grid-template-columns: 105px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 0;
+    border: 0;
+    border-bottom: 1px solid #edf1ef;
+    overflow-wrap: anywhere;
+  }
+
+  #view-load-profile tbody td:last-child {
+    border-bottom: 0;
+  }
+
+  #view-load-profile tbody td:nth-child(1)::before {
+    content: "Appliance";
+    font-weight: 700;
+  }
+
+  #view-load-profile tbody td:nth-child(2)::before {
+    content: "Quantity";
+    font-weight: 700;
+  }
+
+  #view-load-profile tbody td:nth-child(3)::before {
+    content: "Watts";
+    font-weight: 700;
+  }
+
+  #view-load-profile tbody td:nth-child(4)::before {
+    content: "Hours/day";
+    font-weight: 700;
+  }
+
+  #view-load-profile tbody td:nth-child(5)::before {
+    content: "Days/month";
+    font-weight: 700;
+  }
+
+  #view-load-profile tbody td:nth-child(6)::before {
+    content: "Priority";
+    font-weight: 700;
+  }
+
+  #view-load-profile tbody td:nth-child(7)::before {
+    content: "Action";
+    font-weight: 700;
+  }
+
+  #view-load-profile tbody td input,
+  #view-load-profile tbody td select {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
