@@ -155,8 +155,14 @@ function calculateLoadProfile() {
   }
 
   let dailyKwh = 0;
-  let peakWatts = 0;
-  const appliances = [];
+let peakWatts = 0;
+const appliances = [];
+
+const priorityMonthlyKwh = {
+  essential: 0,
+  important: 0,
+  optional: 0
+};
 
   [...body.querySelectorAll("tr")].forEach(row => {
     const fields = row.querySelectorAll("input");
@@ -169,6 +175,11 @@ function calculateLoadProfile() {
 
     const monthlyKwh = qty * watts * hours * days / 1000;
     dailyKwh += monthlyKwh / 30;
+     const priorityKey = String(priority || "essential").toLowerCase();
+
+if (priorityMonthlyKwh[priorityKey] !== undefined) {
+  priorityMonthlyKwh[priorityKey] += monthlyKwh;
+}
     peakWatts += qty * watts;
 
     appliances.push({
@@ -185,8 +196,12 @@ function calculateLoadProfile() {
   const pvKw = dailyKwh * offset / (psh * pr);
   const panels = Math.ceil(pvKw * 1000 / panelW);
   const monthlyKwh = dailyKwh * 30;
-
-  const result = {
+const essentialKwh = priorityMonthlyKwh.essential;
+const importantKwh = priorityMonthlyKwh.important;
+const optionalKwh = priorityMonthlyKwh.optional;
+  const result = { essentialKwh,
+importantKwh,
+optionalKwh,
     date: new Date().toISOString(),
     customer: $("lpCustomer")?.value || "",
     location: $("lpLocation")?.value || "",
@@ -209,6 +224,9 @@ function calculateLoadProfile() {
       <h3>Appliance Load Profile Result</h3>
       <p>Daily Energy: <b>${dailyKwh.toFixed(2)} kWh/day</b></p>
       <p>Monthly Energy: <b>${monthlyKwh.toFixed(2)} kWh/month</b></p>
+      <p>Essential Loads: <b>${essentialKwh.toFixed(2)} kWh/month</b></p>
+<p>Important Loads: <b>${importantKwh.toFixed(2)} kWh/month</b></p>
+<p>Optional Loads: <b>${optionalKwh.toFixed(2)} kWh/month</b></p>
       <p>Estimated Monthly Cost: <b>${peso(result.monthlyCost)}</b></p>
       <p>Peak Connected Load: <b>${peakWatts.toLocaleString()} W</b></p>
       <p>Indicative PV Array: <b>${pvKw.toFixed(2)} kWp</b></p>
