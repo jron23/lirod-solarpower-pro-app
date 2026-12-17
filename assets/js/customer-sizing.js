@@ -251,20 +251,47 @@ function renderSavedLoadProfiles() {
       <p>${esc(item.location || "No location")}</p>
       <p>${Number(item.dailyKwh || 0).toFixed(2)} kWh/day ·
          ${Number(item.monthlyKwh || 0).toFixed(2)} kWh/month</p>
-      <button type="button" class="secondary"
-        data-load-profile="${index}">View Profile</button>
+      <button type="button" class="secondary" data-load-profile="${index}">View Profile</button>
+      <button type="button" class="secondary" data-edit-load="${index}">Edit</button>
+      <button type="button" class="secondary" data-delete-load="${index}">Delete</button>
     </div>
   `).join("");
 
   container.querySelectorAll("[data-load-profile]").forEach(button => {
     button.addEventListener("click", () => {
       const item = records.loads[Number(button.dataset.loadProfile)];
-      $("lpLoadResult").innerHTML =
-        `<h3>Saved Appliance Load Profile</h3>
-         <p>Customer: <b>${esc(item.customer || "Unnamed Customer")}</b></p>
-         <p>Location: <b>${esc(item.location || "Not provided")}</b></p>
-         <p>Daily Energy: <b>${Number(item.dailyKwh || 0).toFixed(2)} kWh/day</b></p>
-         <p>Monthly Energy: <b>${Number(item.monthlyKwh || 0).toFixed(2)} kWh/month</b></p>`;
+      $("lpLoadResult").innerHTML = `
+        <h3>Saved Appliance Load Profile</h3>
+        <p>Customer: <b>${esc(item.customer || "Unnamed Customer")}</b></p>
+        <p>Location: <b>${esc(item.location || "Not provided")}</b></p>
+        <p>Daily Energy: <b>${Number(item.dailyKwh || 0).toFixed(2)} kWh/day</b></p>
+        <p>Monthly Energy: <b>${Number(item.monthlyKwh || 0).toFixed(2)} kWh/month</b></p>`;
+    });
+  });
+
+  container.querySelectorAll("[data-edit-load]").forEach(button => {
+    button.addEventListener("click", () => {
+      const index = Number(button.dataset.editLoad);
+      const item = records.loads[index];
+      const customer = prompt("Customer name:", item.customer || "");
+      if (customer === null) return;
+      const location = prompt("Installation location:", item.location || "");
+      if (location === null) return;
+
+      item.customer = customer.trim();
+      item.location = location.trim();
+
+      if (saveRecords()) renderSavedLoadProfiles();
+    });
+  });
+
+  container.querySelectorAll("[data-delete-load]").forEach(button => {
+    button.addEventListener("click", () => {
+      const index = Number(button.dataset.deleteLoad);
+      if (!confirm("Delete this saved load profile?")) return;
+
+      records.loads.splice(index, 1);
+      if (saveRecords()) renderSavedLoadProfiles();
     });
   });
 }
