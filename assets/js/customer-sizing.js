@@ -30,6 +30,8 @@ let records = {
   systems: []
 };
 
+ let editingLoadIndex = null;  
+
 try {
   records = {
     ...records,
