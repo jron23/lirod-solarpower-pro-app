@@ -217,7 +217,15 @@ optionalKwh,
     panelW
   };
 
+  if (
+  editingLoadIndex !== null &&
+  records.loads[editingLoadIndex]
+) {
+  records.loads[editingLoadIndex] = result;
+  editingLoadIndex = null;
+} else {
   records.loads.unshift(result);
+}
   if (!saveRecords()) return;
 
   const output = $("lpLoadResult");
