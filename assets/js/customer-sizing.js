@@ -334,6 +334,27 @@ function renderSavedLoadProfiles() {
     return;
   }
 
+  const customer = prompt("Enter customer name:");
+  if (customer === null || !customer.trim()) {
+    alert("Customer name is required.");
+    return;
+  }
+
+  const location = prompt("Enter installation location:");
+  if (location === null || !location.trim()) {
+    alert("Installation location is required.");
+    return;
+  }
+
+  result.customer = customer.trim();
+  result.location = location.trim();
+
+  if (saveRecords()) {
+    renderSavedLoadProfiles();
+    alert("Load profile saved successfully.");
+  }
+}
+
   if (saveRecords()) {
     renderSavedLoadProfiles();
     alert("Load profile saved on this device.");
