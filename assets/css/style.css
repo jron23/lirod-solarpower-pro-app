@@ -960,3 +960,64 @@ select {
   }
 }
 
+
+/* LiRod APP-002 — Landscape phone appliance cards */
+@media screen and (orientation: landscape) and (max-height: 600px) {
+  #view-load-profile table:has(#lpApplianceRows) {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  #view-load-profile table:has(#lpApplianceRows) thead {
+    display: none !important;
+  }
+
+  #lpApplianceRows {
+    display: block !important;
+    width: 100% !important;
+  }
+
+  #lpApplianceRows tr {
+    display: block !important;
+    width: 100% !important;
+    margin-bottom: 12px !important;
+    padding: 10px !important;
+    border: 1px solid #d6e3df !important;
+    border-radius: 12px !important;
+    background: #fff !important;
+  }
+
+  #lpApplianceRows td {
+    display: grid !important;
+    grid-template-columns: 120px minmax(0, 1fr) !important;
+    gap: 10px !important;
+    width: 100% !important;
+    padding: 7px 0 !important;
+    border: 0 !important;
+  }
+
+  #lpApplianceRows td:nth-child(1)::before { content: "Appliance"; }
+  #lpApplianceRows td:nth-child(2)::before { content: "Quantity"; }
+  #lpApplianceRows td:nth-child(3)::before { content: "Watts"; }
+  #lpApplianceRows td:nth-child(4)::before { content: "Hours/day"; }
+  #lpApplianceRows td:nth-child(5)::before { content: "Days/month"; }
+  #lpApplianceRows td:nth-child(6)::before { content: "Priority"; }
+  #lpApplianceRows td:nth-child(7)::before { content: "Action"; }
+
+  #lpApplianceRows td::before {
+    font-weight: 700;
+    color: #45605c;
+  }
+
+  #lpApplianceRows input,
+  #lpApplianceRows select {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  #view-load-profile div:has(> table:has(#lpApplianceRows)) {
+    overflow: visible !important;
+  }
+}
+
