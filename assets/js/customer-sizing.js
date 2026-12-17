@@ -355,12 +355,6 @@ function renderSavedLoadProfiles() {
   }
 }
 
-  if (saveRecords()) {
-    renderSavedLoadProfiles();
-    alert("Load profile saved on this device.");
-  }
-}
-
 function transferLoadToSizing() {
   const result = records.loads[0];
   if (!result) {
