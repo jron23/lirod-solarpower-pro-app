@@ -258,16 +258,46 @@ function renderSavedLoadProfiles() {
   `).join("");
 
   container.querySelectorAll("[data-load-profile]").forEach(button => {
-    button.addEventListener("click", () => {
-      const item = records.loads[Number(button.dataset.loadProfile)];
-      $("lpLoadResult").innerHTML = `
-        <h3>Saved Appliance Load Profile</h3>
-        <p>Customer: <b>${esc(item.customer || "Unnamed Customer")}</b></p>
-        <p>Location: <b>${esc(item.location || "Not provided")}</b></p>
-        <p>Daily Energy: <b>${Number(item.dailyKwh || 0).toFixed(2)} kWh/day</b></p>
-        <p>Monthly Energy: <b>${Number(item.monthlyKwh || 0).toFixed(2)} kWh/month</b></p>`;
-    });
+  button.addEventListener("click", () => {
+    const item = records.loads[Number(button.dataset.loadProfile)];
+    if (!item) return;
+
+    const applianceRows = (item.appliances || []).map(a => `
+      <tr>
+        <td>${esc(a.name || "Appliance")}</td>
+        <td>${Number(a.qty || 1)}</td>
+        <td>${Number(a.watts || 0)} W</td>
+        <td>${Number(a.hours || 0)} hrs</td>
+        <td>${Number(a.days || 30)} days</td>
+        <td>${esc(a.priority || "essential")}</td>
+      </tr>
+    `).join("");
+
+    $("lpLoadResult").innerHTML = `
+      <h3>Saved Appliance Load Profile</h3>
+      <p>Customer: <b>${esc(item.customer || "Unnamed Customer")}</b></p>
+      <p>Location: <b>${esc(item.location || "Not provided")}</b></p>
+      <p>Daily Energy: <b>${Number(item.dailyKwh || 0).toFixed(2)} kWh/day</b></p>
+      <p>Monthly Energy: <b>${Number(item.monthlyKwh || 0).toFixed(2)} kWh/month</b></p>
+      <h4>Saved Appliances</h4>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Appliance</th>
+              <th>Qty</th>
+              <th>Watts</th>
+              <th>Hours/day</th>
+              <th>Days/month</th>
+              <th>Priority</th>
+            </tr>
+          </thead>
+          <tbody>${applianceRows || "<tr><td colspan='6'>No appliance details saved.</td></tr>"}</tbody>
+        </table>
+      </div>
+    `;
   });
+});
 
   container.querySelectorAll("[data-edit-load]").forEach(button => {
     button.addEventListener("click", () => {
