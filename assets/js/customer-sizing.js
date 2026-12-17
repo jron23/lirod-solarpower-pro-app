@@ -236,13 +236,51 @@ optionalKwh,
   }
 }
 
+function renderSavedLoadProfiles() {
+  const container = $("lpSavedProfiles");
+  if (!container) return;
+
+  if (!records.loads.length) {
+    container.innerHTML = "<p>No saved load profiles yet.</p>";
+    return;
+  }
+
+  container.innerHTML = records.loads.map((item, index) => `
+    <div class="result" style="margin:12px 0">
+      <b>${esc(item.customer || "Unnamed Customer")}</b>
+      <p>${esc(item.location || "No location")}</p>
+      <p>${Number(item.dailyKwh || 0).toFixed(2)} kWh/day ·
+         ${Number(item.monthlyKwh || 0).toFixed(2)} kWh/month</p>
+      <button type="button" class="secondary"
+        data-load-profile="${index}">View Profile</button>
+    </div>
+  `).join("");
+
+  container.querySelectorAll("[data-load-profile]").forEach(button => {
+    button.addEventListener("click", () => {
+      const item = records.loads[Number(button.dataset.loadProfile)];
+      $("lpLoadResult").innerHTML =
+        `<h3>Saved Appliance Load Profile</h3>
+         <p>Customer: <b>${esc(item.customer || "Unnamed Customer")}</b></p>
+         <p>Location: <b>${esc(item.location || "Not provided")}</b></p>
+         <p>Daily Energy: <b>${Number(item.dailyKwh || 0).toFixed(2)} kWh/day</b></p>
+         <p>Monthly Energy: <b>${Number(item.monthlyKwh || 0).toFixed(2)} kWh/month</b></p>`;
+    });
+  });
+}
+   
  function saveLoadProfile() {
   const result = records.loads[0];
+
   if (!result) {
     alert("Calculate the appliance load profile first.");
     return;
   }
-  if (saveRecords()) alert("Load profile saved on this device.");
+
+  if (saveRecords()) {
+    renderSavedLoadProfiles();
+    alert("Load profile saved on this device.");
+  }
 }
 
 function transferLoadToSizing() {
@@ -499,6 +537,7 @@ bind("lpQuickAdd", "click", addQuickAppliance);
   }
 }
 
+renderSavedLoadProfiles();
 initializeCustomerEngineering();
 
 })();
