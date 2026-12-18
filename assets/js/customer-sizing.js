@@ -421,8 +421,7 @@ function renderSavedLoadProfiles() {
   });
 }
    
- 
-function saveLoadProfile() {
+ function saveLoadProfile() {
   const result = window.currentLoadDraft;
 
   if (!result) {
@@ -441,10 +440,15 @@ function saveLoadProfile() {
   result.customer = customer;
   result.location = location;
 
-  records.loads.unshift(result);
-  window.currentLoadDraft = null;
+  if (editingLoadIndex !== null) {
+    records.loads[editingLoadIndex] = result;
+  } else {
+    records.loads.unshift(result);
+  }
 
   if (saveRecords()) {
+    editingLoadIndex = null;
+    window.currentLoadDraft = null;
     renderSavedLoadProfiles();
     alert("Load profile saved successfully.");
   }
