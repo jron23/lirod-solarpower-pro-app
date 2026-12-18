@@ -434,9 +434,11 @@ function renderSavedLoadProfiles() {
    
  
 function saveLoadProfile() {
-  const result = editingLoadIndex !== null
-    ? records.loads[editingLoadIndex]
-    : records.loads[0];
+  const index = calculatedLoadIndex;
+
+  const result = index !== null
+    ? records.loads[index]
+    : null;
 
   if (!result) {
     alert("Calculate the appliance load profile first.");
@@ -445,7 +447,7 @@ function saveLoadProfile() {
 
   const customer = prompt(
     "Enter customer name:",
-    result.customer || ""
+    result.customer || $("lpCustomer")?.value || ""
   );
 
   if (customer === null || !customer.trim()) {
@@ -455,7 +457,7 @@ function saveLoadProfile() {
 
   const location = prompt(
     "Enter installation location:",
-    result.location || ""
+    result.location || $("lpLocation")?.value || ""
   );
 
   if (location === null || !location.trim()) {
@@ -467,12 +469,10 @@ function saveLoadProfile() {
   result.location = location.trim();
 
   if (saveRecords()) {
-    editingLoadIndex = null;
     renderSavedLoadProfiles();
     alert("Load profile saved successfully.");
   }
 }
-
 
 function transferLoadToSizing() {
   const result = records.loads[0];
