@@ -116,13 +116,17 @@ function calculateSystemSizing() {
 
 function saveSystemSizing() {
   const result = records.systems[0];
+
   if (!result) {
     alert("Calculate system sizing first.");
     return;
   }
-  if (saveRecords()) alert("System sizing saved on this device.");
-}
 
+  if (saveRecords()) {
+    renderSavedSystemSizings();
+    alert("System sizing saved on this device.");
+  }
+}
    function renderSavedSystemSizings() {
   const container = $("csSavedSystems");
   if (!container) return;
