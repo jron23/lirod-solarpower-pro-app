@@ -98,7 +98,11 @@ function calculateSystemSizing() {
     batteryAh
   };
 
+  if (editingSystemIndex !== null) {
+  records.systems[editingSystemIndex] = result;
+} else {
   records.systems.unshift(result);
+}
   if (!saveRecords()) return;
 
   const output = $("csSizingResult");
