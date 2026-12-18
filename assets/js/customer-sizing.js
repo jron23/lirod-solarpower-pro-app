@@ -31,6 +31,7 @@ let records = {
 };
 
  let editingLoadIndex = null;  
+   let calculatedLoadIndex = null;
 let editingSystemIndex = null;
    
 try {
@@ -294,15 +295,18 @@ optionalKwh,
     panelW
   };
 
-  if (
-  editingLoadIndex !== null &&
-  records.loads[editingLoadIndex]
-) {
-  records.loads[editingLoadIndex] = result;
-  editingLoadIndex = null;
-} else {
-  records.loads.unshift(result);
-}
+    if (
+    editingLoadIndex !== null &&
+    records.loads[editingLoadIndex]
+  ) {
+    records.loads[editingLoadIndex] = result;
+    calculatedLoadIndex = editingLoadIndex;
+    editingLoadIndex = null;
+  } else {
+    records.loads.unshift(result);
+    calculatedLoadIndex = 0;
+  }
+
   if (!saveRecords()) return;
 
   const output = $("lpLoadResult");
