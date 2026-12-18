@@ -31,7 +31,8 @@ let records = {
 };
 
  let editingLoadIndex = null;  
-
+let editingSystemIndex = null;
+   
 try {
   records = {
     ...records,
