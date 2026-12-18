@@ -16,7 +16,7 @@ const esc = value =>
     "'":"&#39;"
   }[c]));
 
-const peso = value =>
+const peso = value =if (!item) return;
   "₱" + (Number(value) || 0).toLocaleString("en-PH", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
@@ -165,6 +165,7 @@ function saveSystemSizing() {
     button.addEventListener("click", () => {
       const item = records.systems[Number(button.dataset.viewSystem)];
       if (!item) return;
+       editingSystemIndex = Number(button.dataset.viewSystem);
 
       $("csCustomer").value = item.customer || "";
       $("csLocation").value = item.location || "";
