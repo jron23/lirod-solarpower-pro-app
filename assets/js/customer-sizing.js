@@ -295,19 +295,8 @@ optionalKwh,
     panelW
   };
 
-    if (
-    editingLoadIndex !== null &&
-    records.loads[editingLoadIndex]
-  ) {
-    records.loads[editingLoadIndex] = result;
-    calculatedLoadIndex = editingLoadIndex;
-    editingLoadIndex = null;
-  } else {
-    records.loads.unshift(result);
-    calculatedLoadIndex = 0;
-  }
-
-  if (!saveRecords()) return;
+    calculatedLoadIndex = null;
+window.currentLoadDraft = result;
 
   const output = $("lpLoadResult");
   if (output) {
@@ -434,39 +423,26 @@ function renderSavedLoadProfiles() {
    
  
 function saveLoadProfile() {
-  const index = calculatedLoadIndex;
-
-  const result = index !== null
-    ? records.loads[index]
-    : null;
+  const result = window.currentLoadDraft;
 
   if (!result) {
     alert("Calculate the appliance load profile first.");
     return;
   }
 
-  const customer = prompt(
-    "Enter customer name:",
-    result.customer || $("lpCustomer")?.value || ""
-  );
+  const customer = $("lpCustomer")?.value.trim();
+  const location = $("lpLocation")?.value.trim();
 
-  if (customer === null || !customer.trim()) {
-    alert("Customer name is required.");
+  if (!customer || !location) {
+    alert("Please enter customer name and installation location.");
     return;
   }
 
-  const location = prompt(
-    "Enter installation location:",
-    result.location || $("lpLocation")?.value || ""
-  );
+  result.customer = customer;
+  result.location = location;
 
-  if (location === null || !location.trim()) {
-    alert("Installation location is required.");
-    return;
-  }
-
-  result.customer = customer.trim();
-  result.location = location.trim();
+  records.loads.unshift(result);
+  window.currentLoadDraft = null;
 
   if (saveRecords()) {
     renderSavedLoadProfiles();
