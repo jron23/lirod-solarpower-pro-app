@@ -319,7 +319,219 @@ $("catalogResults").addEventListener("click", event => {
       alert("Unable to save. Check available browser storage.");
     }
   });
+// ===== PV SYSTEM BUILD LIBRARY =====
+const buildPanel = `
+<div class="panel" id="pvBuildLibrary">
+  <h2>PV System Build Library</h2>
+  <p class="muted">Suggested Philippine PV system configurations from 3 kW to 50 kW.</p>
 
+  <div class="fields">
+    <label>System Type
+      <select id="buildType">
+        <option value="Hybrid">Hybrid</option>
+        <option value="Off-grid">Off-grid</option>
+        <option value="On-grid">On-grid</option>
+      </select>
+    </label>
+    <label>System Capacity
+      <select id="buildSize">
+        ${[3,4,5,6,8,10,12,15,16,20,25,30,35,40,45,50]
+          .map(k => `<option value="${k}">${k} kW</option>`).join("")}
+      </select>
+    </label>
+    <label>Solar Panel Rating (W)
+      <input id="buildPanelW" type="number" min="100" value="620">
+    </label>
+    <label>Battery Option
+      <select id="buildBattery">
+        <option value="none">No battery</option>
+        <option value="include">Include battery - capacity to be engineered</option>
+      </select>
+    </label>
+    <label>ATS Option
+      <select id="buildATS">
+        <option value="no">Not included</option>
+        <option value="yes">Include ATS - compatibility to be checked</option>
+      </select>
+    </label>
+    <label>Net-Metering Option
+      <select id="buildNet">
+        <option value="no">Not included</option>
+        <option value="yes">Include net-metering allowance</option>
+      </select>
+    </label>
+  </div>
+
+  <button class="primary" id="generateBuild">Generate Suggested Build</button>
+  <div id="buildResult"></div>
+  <button class="primary" id="copyBuildBOM" disabled>Copy Build to BOM</button>
+  <p class="note">Preliminary reference only. Verify inverter sizing, battery capacity, strings, cable sizes, protection ratings, ATS compatibility, roof structure and utility requirements before installation.</p>
+</div>
+`;
+
+view.querySelector(".page-heading").insertAdjacentHTML(
+  "afterend", buildPanel
+);
+
+let currentBuildItems = [];
+
+function generatePVBuild() {
+  const type = $("buildType").value;
+  const kw = Number($("buildSize").value);
+  const panelW = Number($("buildPanelW").value);
+  const battery = $("buildBattery").value;
+  const ats = $("buildATS").value;
+  const net = $("buildNet").value;
+
+  if (!Number.isFinite(panelW) || panelW < 100) {
+    alert("Enter a valid solar panel wattage.");
+    return;
+  }
+
+  if (type === "Off-grid" && net === "yes") {
+    alert("Off-grid systems do not qualify for ordinary grid-export net metering. Select a grid-connected system.");
+    return;
+  }
+
+  const panelCount = Math.ceil(kw * 1000 / panelW);
+
+  currentBuildItems = [
+    {
+      name: "Solar PV Module",
+      category: "Solar Panels",
+      quantity: panelCount,
+      unit: "pcs",
+      description: panelW + " W per module; verify string design and datasheet."
+    },
+    {
+      name: type + " Solar Inverter",
+      category: type + " Inverters",
+      quantity: 1,
+      unit: "unit",
+      description: "Select model and quantity after checking capacity, MPPT and electrical limits."
+    },
+    {
+      name: "PV Mounting System",
+      category: "Mounting Systems",
+      quantity: 1,
+      unit: "lot",
+      description: "Determine rail, clamps and roof attachments from actual site survey."
+    },
+    {
+      name: "DC Protection and Isolators",
+      category: "DC Protection",
+      quantity: 1,
+      unit: "lot",
+      description: "Engineer to specify protective device ratings and quantities."
+    },
+    {
+      name: "AC Protection and Isolators",
+      category: "AC Protection",
+      quantity: 1,
+      unit: "lot",
+      description: "Engineer to specify protective device ratings and quantities."
+    },
+    {
+      name: "Solar DC Cable and Connectors",
+      category: "PV Cables",
+      quantity: 1,
+      unit: "lot",
+      description: "Measure actual route and calculate conductor sizes."
+    },
+    {
+      name: "AC Cable and Conduit",
+      category: "AC Cables",
+      quantity: 1,
+      unit: "lot",
+      description: "Determine from actual route, load and installation method."
+    },
+    {
+      name: "Grounding and Bonding Materials",
+      category: "Grounding",
+      quantity: 1,
+      unit: "lot",
+      description: "Verify grounding and bonding design."
+    }
+  ];
+
+  if (battery === "include" || type === "Off-grid") {
+    currentBuildItems.push({
+      name: "LiFePO4 Battery and BMS",
+      category: "Battery Storage",
+      quantity: 1,
+      unit: "lot",
+      description: "Battery capacity, voltage and parallel quantity require load and autonomy calculations."
+    });
+  }
+
+  if (ats === "yes") {
+    currentBuildItems.push({
+      name: "Automatic Transfer Switch",
+      category: "ATS",
+      quantity: 1,
+      unit: "unit",
+      description: "Include only after checking inverter and generator compatibility."
+    });
+  }
+
+  if (net === "yes") {
+    currentBuildItems.push({
+      name: "Net-Metering Equipment and Application Allowance",
+      category: "Net Metering",
+      quantity: 1,
+      unit: "lot",
+      description: "Subject to distribution utility approval and applicable requirements."
+    });
+  }
+
+  $("buildResult").innerHTML = `
+    <div class="result">
+      <small>SUGGESTED SYSTEM BUILD</small>
+      <h3>${type} · ${kw} kW</h3>
+      <strong>${panelCount} solar panels</strong>
+      <p>${panelW} W per panel · ${ (panelCount * panelW / 1000).toFixed(2) } kWp DC array</p>
+      <p>${currentBuildItems.length} BOM categories prepared.</p>
+    </div>
+    <div class="records">
+      ${currentBuildItems.map(item => `
+        <article class="project-row">
+          <div>
+            <strong>${escapeHTML(item.name)}</strong>
+            <p>${escapeHTML(item.description)}</p>
+            <small>Quantity: ${item.quantity} ${escapeHTML(item.unit)}</small>
+          </div>
+        </article>
+      `).join("")}
+    </div>
+  `;
+
+  $("copyBuildBOM").disabled = false;
+}
+
+$("generateBuild").addEventListener("click", generatePVBuild);
+
+$("copyBuildBOM").addEventListener("click", () => {
+  if (!currentBuildItems.length) return;
+
+  try {
+    const key = "lirodSolarPowerPro.bomCatalogQueue.v1";
+    const queue = JSON.parse(localStorage.getItem(key) || "[]");
+
+    const entries = currentBuildItems.map(item => ({
+      ...item,
+      description: "Suggested build: " + item.description,
+      price: 0
+    }));
+
+    localStorage.setItem(key, JSON.stringify([...queue, ...entries]));
+
+    alert("Suggested build added to BOM queue. Open Bill of Materials and review all quantities and specifications.");
+    $("copyBuildBOM").disabled = true;
+  } catch (error) {
+    alert("Unable to add build to BOM. Check browser storage.");
+  }
+});
+// ===== END PV SYSTEM BUILD LIBRARY =====
   renderCatalog();
   renderSaved();
 })();
