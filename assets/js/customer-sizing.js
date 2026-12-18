@@ -719,7 +719,7 @@ tr {
   laptop: {name:"Laptop",watts:65,hours:6,days:30},
   desktop: {name:"Desktop Computer",watts:200,hours:6,days:30},
   wifi: {name:"Wi-Fi Router",watts:12,hours:24,days:30},
-  charger: {name:"Phone Charger",watts:10,hours:3,days:30}
+  charger: {name:"Phone Charger",watts:10,hours:3,days:30},
   printer: {name:"Inkjet Printer",watts:50,hours:1,days:22},
 copier: {name:"Photocopier",watts:500,hours:1,days:22},
 cctv: {name:"CCTV System",watts:40,hours:24,days:30},
