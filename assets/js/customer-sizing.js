@@ -411,6 +411,15 @@ function transferLoadToSizing() {
   if (dailyField) dailyField.value = result.dailyKwh.toFixed(2);
   if (peakField) peakField.value = (result.peakWatts / 1000).toFixed(2);
 
+const sizingView = document.querySelector(
+  '[data-view="system-sizing"]'
+);
+
+if (sizingView) {
+  sizingView.click();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+   
   alert("Customer details and load profile transferred to System Sizing.");
 }
 
