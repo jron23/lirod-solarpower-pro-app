@@ -351,21 +351,32 @@ function renderSavedLoadProfiles() {
   });
 }
    
- function saveLoadProfile() {
-  const result = records.loads[0];
+ 
+function saveLoadProfile() {
+  const result = editingLoadIndex !== null
+    ? records.loads[editingLoadIndex]
+    : records.loads[0];
 
   if (!result) {
     alert("Calculate the appliance load profile first.");
     return;
   }
 
-  const customer = prompt("Enter customer name:");
+  const customer = prompt(
+    "Enter customer name:",
+    result.customer || ""
+  );
+
   if (customer === null || !customer.trim()) {
     alert("Customer name is required.");
     return;
   }
 
-  const location = prompt("Enter installation location:");
+  const location = prompt(
+    "Enter installation location:",
+    result.location || ""
+  );
+
   if (location === null || !location.trim()) {
     alert("Installation location is required.");
     return;
@@ -375,6 +386,7 @@ function renderSavedLoadProfiles() {
   result.location = location.trim();
 
   if (saveRecords()) {
+    editingLoadIndex = null;
     renderSavedLoadProfiles();
     alert("Load profile saved successfully.");
   }
