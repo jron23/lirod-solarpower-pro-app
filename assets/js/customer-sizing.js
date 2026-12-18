@@ -333,6 +333,7 @@ function renderSavedLoadProfiles() {
          ${Number(item.monthlyKwh || 0).toFixed(2)} kWh/month</p>
       <button type="button" class="secondary" data-load-profile="${index}">View Profile</button>
       <button type="button" class="secondary" data-edit-load="${index}">Edit</button>
+     <button type="button" class="secondary" data-duplicate-load="${index}">Duplicate</button>
       <button type="button" class="secondary" data-delete-load="${index}">Delete</button>
     </div>
   `).join("");
