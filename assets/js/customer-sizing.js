@@ -88,9 +88,14 @@ function calculateSystemSizing() {
     mode,
     dailyKwh,
     peakLoad,
-    psh,
+        psh,
     pr: pr * 100,
     panelW,
+    dcAc,
+    autonomy,
+    voltage,
+    dod: dod * 100,
+    efficiency: efficiency * 100,
     arrayKw: actualArrayKw,
     panelCount,
     inverterKw,
@@ -169,6 +174,11 @@ function saveSystemSizing() {
       $("csPsh").value = item.psh || 4.5;
       $("csPR").value = item.pr || 75;
       $("csPanelW").value = item.panelW || 620;
+      $("csDcAc").value = item.dcAc || 1.2;
+      $("csAutonomy").value = item.autonomy || 1;
+      $("csBatteryVoltage").value = item.voltage || 51.2;
+      $("csDoD").value = item.dod || 80;
+      $("csBatteryEfficiency").value = item.efficiency || 90;
 
       document.querySelectorAll(".view").forEach(view => {
         view.classList.toggle("active", view.id === "view-system-sizing");
