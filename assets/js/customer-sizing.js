@@ -720,6 +720,14 @@ tr {
   desktop: {name:"Desktop Computer",watts:200,hours:6,days:30},
   wifi: {name:"Wi-Fi Router",watts:12,hours:24,days:30},
   charger: {name:"Phone Charger",watts:10,hours:3,days:30}
+  printer: {name:"Inkjet Printer",watts:50,hours:1,days:22},
+copier: {name:"Photocopier",watts:500,hours:1,days:22},
+cctv: {name:"CCTV System",watts:40,hours:24,days:30},
+monitor: {name:"Computer Monitor",watts:30,hours:8,days:26},
+pos: {name:"POS Terminal",watts:50,hours:8,days:26},
+dispenser: {name:"Water Dispenser",watts:500,hours:2,days:30},
+exhaust: {name:"Exhaust Fan",watts:50,hours:8,days:26},
+freezer: {name:"Chest Freezer",watts:200,hours:10,days:30}    
 };
 
 function addQuickAppliance() {
