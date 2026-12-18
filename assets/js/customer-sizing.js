@@ -126,8 +126,7 @@ function saveSystemSizing() {
     renderSavedSystemSizings();
     alert("System sizing saved on this device.");
   }
-}
-   function renderSavedSystemSizings() {
+}function renderSavedSystemSizings() {
   const container = $("csSavedSystems");
   if (!container) return;
 
@@ -173,38 +172,6 @@ function saveSystemSizing() {
       window.scrollTo({top: 0, behavior: "smooth"});
     });
   });
-
-  container.querySelectorAll("[data-delete-system]").forEach(button => {
-    button.addEventListener("click", () => {
-      const index = Number(button.dataset.deleteSystem);
-      if (!confirm("Delete this saved system sizing record?")) return;
-
-      records.systems.splice(index, 1);
-      if (saveRecords()) renderSavedSystemSizings();
-    });
-  });
-}
- function renderSavedSystemSizings() {
-  const container = $("csSavedSystems");
-  if (!container) return;
-
-  if (!records.systems.length) {
-    container.innerHTML = "<p>No saved system sizing records yet.</p>";
-    return;
-  }
-
-  container.innerHTML = records.systems.map((item, index) => `
-    <div class="result" style="margin:12px 0">
-      <b>${esc(item.customer || "Unnamed Customer")}</b>
-      <p>${esc(item.location || "No location")}</p>
-      <p>${Number(item.dailyKwh || 0).toFixed(2)} kWh/day</p>
-      <p>PV Array: ${Number(item.arrayKw || 0).toFixed(2)} kWp</p>
-      <p>Panels: ${Number(item.panelCount || 0)} × ${Number(item.panelW || 0)} W</p>
-      <button type="button" class="secondary" data-delete-system="${index}">
-        Delete
-      </button>
-    </div>
-  `).join("");
 
   container.querySelectorAll("[data-delete-system]").forEach(button => {
     button.addEventListener("click", () => {
