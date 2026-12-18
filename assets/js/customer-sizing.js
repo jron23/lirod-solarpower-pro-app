@@ -380,20 +380,26 @@ function renderSavedLoadProfiles() {
   }
 }
 
+
 function transferLoadToSizing() {
   const result = records.loads[0];
+
   if (!result) {
     alert("Calculate the load profile first.");
     return;
   }
 
+  const customerField = $("csCustomer");
+  const locationField = $("csLocation");
   const dailyField = $("csDailyKwh");
   const peakField = $("csPeakLoad");
 
+  if (customerField) customerField.value = result.customer || "";
+  if (locationField) locationField.value = result.location || "";
   if (dailyField) dailyField.value = result.dailyKwh.toFixed(2);
   if (peakField) peakField.value = (result.peakWatts / 1000).toFixed(2);
 
-  alert("Load profile transferred to System Sizing.");
+  alert("Customer details and load profile transferred to System Sizing.");
 }
 
 
