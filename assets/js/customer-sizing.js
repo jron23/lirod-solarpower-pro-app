@@ -755,14 +755,7 @@ function initializeCustomerEngineering() {
   bind("lpTransfer", "click", transferLoadToSizing);
   bind("lpPrint", "click", () => printEngineeringReport("load"));
 bind("lpQuickAdd", "click", addQuickAppliance);
-  if ($("lpApplianceRows") && !$("lpApplianceRows").children.length) {
-    [
-      {name:"LED Lights",qty:8,watts:10,hours:6,days:30},
-      {name:"Electric Fan",qty:2,watts:60,hours:8,days:30},
-      {name:"Refrigerator",qty:1,watts:150,hours:10,days:30},
-      {name:"Television",qty:1,watts:100,hours:5,days:30}
-    ].forEach(addApplianceRow);
-  }
+  
 }
 
 renderSavedLoadProfiles();
