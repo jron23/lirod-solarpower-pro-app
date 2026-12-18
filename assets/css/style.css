@@ -1138,3 +1138,26 @@ select {
     overflow: visible !important;
   }
 }
+
+/* Saved Load Profile — Mobile Button Layout */
+@media screen and (max-width: 680px) {
+  #lpSavedProfiles .result {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  #lpSavedProfiles .result > b,
+  #lpSavedProfiles .result > p {
+    grid-column: 1 / -1;
+  }
+
+  #lpSavedProfiles .result > button {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 12px 5px;
+    white-space: normal;
+  }
+}
+
