@@ -16,7 +16,7 @@ const esc = value =>
     "'":"&#39;"
   }[c]));
 
-const peso = value =if (!item) return;
+const peso = value =>
   "₱" + (Number(value) || 0).toLocaleString("en-PH", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
