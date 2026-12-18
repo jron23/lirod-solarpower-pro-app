@@ -411,14 +411,24 @@ function transferLoadToSizing() {
   if (dailyField) dailyField.value = result.dailyKwh.toFixed(2);
   if (peakField) peakField.value = (result.peakWatts / 1000).toFixed(2);
 
-const sizingView = document.querySelector(
-  '[data-view="system-sizing"]'
-);
+document.querySelectorAll(".view").forEach(view => {
+  view.classList.toggle(
+    "active",
+    view.id === "view-system-sizing"
+  );
+});
 
-if (sizingView) {
-  sizingView.click();
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
+document.querySelectorAll(".nav-item").forEach(button => {
+  button.classList.toggle(
+    "active",
+    button.dataset.view === "system-sizing"
+  );
+});
+
+const sidebar = document.getElementById("sidebar");
+if (sidebar) sidebar.classList.remove("open");
+
+window.scrollTo({ top: 0, behavior: "smooth" });
    
   alert("Customer details and load profile transferred to System Sizing.");
 }
