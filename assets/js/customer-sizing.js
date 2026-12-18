@@ -539,7 +539,20 @@ function printEngineeringReport(type) {
         @media print {
           body { margin: 15mm; }
           button { display: none; }
-          section { break-inside: avoid; }
+          section {
+  break-inside: auto;
+  page-break-inside: auto;
+}
+
+h2 {
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
         }
       </style>
     </head>
