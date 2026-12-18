@@ -411,6 +411,25 @@ function renderSavedLoadProfiles() {
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   });
+   container.querySelectorAll("[data-duplicate-load]").forEach(button => {
+  button.addEventListener("click", () => {
+    const index = Number(button.dataset.duplicateLoad);
+    const original = records.loads[index];
+
+    if (!original) return;
+
+    const copy = JSON.parse(JSON.stringify(original));
+    copy.customer = (original.customer || "Customer") + " (Copy)";
+    copy.createdAt = new Date().toISOString();
+
+    records.loads.unshift(copy);
+
+    if (saveRecords()) {
+      renderSavedLoadProfiles();
+      alert("Profile duplicated successfully.");
+    }
+  });
+});
   container.querySelectorAll("[data-delete-load]").forEach(button => {
     button.addEventListener("click", () => {
       const index = Number(button.dataset.deleteLoad);
