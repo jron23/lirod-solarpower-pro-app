@@ -342,7 +342,7 @@ function importQueue(){let q=read(QK);if(!q.length)return;let count=q.length;q.f
     Number(x.quantity) || 1,
     x.unit || "pcs",
     "Suggested build — verify specifications and quantities",
-    Number(x.price) || 0:
+    Number(x.price) || 0,
     "PV System Build Library"
   ));
 
