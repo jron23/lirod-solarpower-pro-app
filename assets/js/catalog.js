@@ -572,6 +572,18 @@ $("copyBuildBOM").addEventListener("click", () => {
           )?.quantity || 0) *
           Number($("buildPanelW").value) / 1000,
         batteryOption: $("buildBattery").value,
+       batteryVoltage: Number($("buildBatteryVoltage").value),
+       batteryCapacityAh: Number($("buildBatteryAh").value),
+       batteryModuleQuantity: Number($("buildBatteryQty").value),
+       batteryNominalKwh:
+       $("buildBattery").value === "include" ||
+       $("buildType").value === "Off-grid"
+    ? (
+        Number($("buildBatteryVoltage").value) *
+        Number($("buildBatteryAh").value) *
+        Number($("buildBatteryQty").value) / 1000
+      )
+    : 0, 
         atsOption: $("buildATS").value,
         netMeteringOption: $("buildNet").value,
         created: new Date().toISOString()
