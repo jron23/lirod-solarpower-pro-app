@@ -523,29 +523,35 @@ $("copyBuildBOM").addEventListener("click", () => {
       price: 0
     }));
 
-    localStorage.setItem(key, JSON.stringify([...queue, ...localStorage.setItem(
-  "lirodSolarPowerPro.suggestedBuildMeta.v1",
-  JSON.stringify({
-    systemType: $("buildType").value,
-    requestedCapacityKw: Number($("buildSize").value),
-    panelWatts: Number($("buildPanelW").value),
-    panelCount: currentBuildItems.find(
-      x => x.name === "Solar PV Module"
-    )?.quantity || 0,
-    actualArrayKwp:
-      (currentBuildItems.find(
-        x => x.name === "Solar PV Module"
-      )?.quantity || 0) *
-      Number($("buildPanelW").value) / 1000,
-    batteryOption: $("buildBattery").value,
-    atsOption: $("buildATS").value,
-    netMeteringOption: $("buildNet").value,
-    created: new Date().toISOString()
-  })
-); 
+    localStorage.setItem(
+      key,
+      JSON.stringify([...queue, ...entries])
+    );
+
+    localStorage.setItem(
+      "lirodSolarPowerPro.suggestedBuildMeta.v1",
+      JSON.stringify({
+        systemType: $("buildType").value,
+        requestedCapacityKw: Number($("buildSize").value),
+        panelWatts: Number($("buildPanelW").value),
+        panelCount: currentBuildItems.find(
+          x => x.name === "Solar PV Module"
+        )?.quantity || 0,
+        actualArrayKwp:
+          (currentBuildItems.find(
+            x => x.name === "Solar PV Module"
+          )?.quantity || 0) *
+          Number($("buildPanelW").value) / 1000,
+        batteryOption: $("buildBattery").value,
+        atsOption: $("buildATS").value,
+        netMeteringOption: $("buildNet").value,
+        created: new Date().toISOString()
+      })
+    );
 
     alert("Suggested build added to BOM queue. Open Bill of Materials and review all quantities and specifications.");
     $("copyBuildBOM").disabled = true;
+
   } catch (error) {
     alert("Unable to add build to BOM. Check browser storage.");
   }
