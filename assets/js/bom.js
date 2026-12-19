@@ -11,6 +11,12 @@ root.innerHTML=`
 <div class="page-heading"><div><p class="eyebrow">ENGINEERING MATERIAL TAKEOFF · APP-002</p><h1>Automatic Bill of Materials</h1><p class="muted">Layout-based mounting estimates, measured cable takeoff and branded documents.</p></div></div>
 <div class="panel"><h2>1. Select saved PV design</h2><label>PV design<select id="bomDesign"><option value="">Select a saved PV design</option>${designs.map(d=>`<option value="${e(d.id)}">${e(d.name||"Untitled")} — ${n(d.installedKwp).toFixed(2)} kWp</option>`).join("")}</select></label><button class="primary" id="loadBomDesign">Generate BOM from design</button><div id="bomDesignInfo"></div></div>
 <div class="panel">
+<h2>Import PV System Build</h2>
+<p class="muted">Import a generated build from the PV System Build Library into this Bill of Materials.</p>
+<button class="primary" id="importSuggestedBuild">Import Suggested Build</button>
+<div id="suggestedBuildNotice"></div>
+</div>
+<div class="panel">
 <h2>2. Site Survey – Roof Structure</h2>
 <p class="muted">Record actual measurements taken during the site visit. Do not guess structural dimensions.</p>
 
@@ -368,7 +374,14 @@ $("importSuggestedBuild").addEventListener(
   "click",
   importSuggestedBuild
 );
-function searchCatalog(){catalog=read(CK);let q=$("bomCatalogSearch").value.trim().toLowerCase(),found=catalog.filter(x=>!q||[x.name,x.item,x.brand,x.model,x.category,x.description].join(" ").toLowerCase().includes(q)).slice(0,12);$("bomCatalogResults").innerHTML=found.length?found.map((x,i)=>{let s=matchRef(x),p=s?n(s.price??s.unitPrice):n(x.price??x.unitPrice);return`<div class="project-row"><div><strong>${e(x.name||x.item||"Catalog item")}</strong><br><small>${e([x.brand,x.model,x.supplier].filter(Boolean).join(" · ")||"Catalog reference")} — ${p?m(p):"Price not verified"}</small></div><button data-add="${i}">Add / Match</button></div>`}).join(""):'<p class="empty">No matching saved supplier reference. Add one in Philippine PV Catalog or enter manually.</p>';$("bomCatalogResults").querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>{addRef(found[Number(b.dataset.add)]);renderItems()}))}
+function searchCatalog(){catalog=read(CK);
+  let q=$("bomCatalogSearch").value.trim().toLowerCase(),found=catalog.filter(x=>!q||[x.name,x.item,x.brand,x.model,x.category,x.description].join(" ").toLowerCase().includes(q)).slice(0,12);
+        $("bomCatalogResults").innerHTML=found.length?found.map((x,i)=>{let s=matchRef(x),p=s?n(s.price??s.unitPrice):n(x.price??x.unitPrice);
+          return`<div class="project-row"><div><strong>${e(x.name||x.item||"Catalog item")}
+          </strong><br><small>${e([x.brand,x.model,x.supplier].filter(Boolean).join(" · ")||"Catalog reference")}
+          — ${p?m(p):"Price not verified"}</small></div><button data-add="${i}">Add / Match</button></div>`}).join(""):'<p class="empty">No matching saved supplier reference. Add one in Philippine PV Catalog or enter manually.</p>';
+            $("bomCatalogResults").querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>{addRef(found[Number(b.dataset.add)]);
+            renderItems()}))}
 
 function renderSaved(){
   $("savedBoms").innerHTML=boms.length?boms.map(b=>`
