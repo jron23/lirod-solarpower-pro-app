@@ -359,6 +359,9 @@ const buildPanel = `
 <label>Number of Battery Modules
   <input id="buildBatteryQty" type="number" min="1" max="100" step="1" value="1">
 </label>
+<label>Battery Price per Module (₱)
+  <input id="buildBatteryPrice" type="number" min="0" step="0.01" value="0">
+</label>
     <label>ATS Option
       <select id="buildATS">
         <option value="no">Not included</option>
@@ -394,6 +397,7 @@ function generatePVBuild() {
 const batteryVoltage = Number($("buildBatteryVoltage").value);
 const batteryAh = Number($("buildBatteryAh").value);
 const batteryQty = Number($("buildBatteryQty").value);
+ const batteryPrice = Number($("buildBatteryPrice").value) || 0;
 const ats = $("buildATS").value;
   const net = $("buildNet").value;
 
@@ -485,6 +489,7 @@ if (battery === "include" || type === "Off-grid") {
     name: "LiFePO4 Battery and BMS",
     category: "Battery Storage",
     quantity: batteryQty,
+    price: batteryPrice,
     unit: "modules",
     description:
       batteryVoltage + " V × " +
@@ -549,7 +554,7 @@ $("copyBuildBOM").addEventListener("click", () => {
     const entries = currentBuildItems.map(item => ({
       ...item,
       description: "Suggested build: " + item.description,
-      price: 0
+      price: Number(item.price) || 0
     }));
 
     localStorage.setItem(
