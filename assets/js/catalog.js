@@ -391,7 +391,10 @@ function generatePVBuild() {
   const kw = Number($("buildSize").value);
   const panelW = Number($("buildPanelW").value);
   const battery = $("buildBattery").value;
-  const ats = $("buildATS").value;
+const batteryVoltage = Number($("buildBatteryVoltage").value);
+const batteryAh = Number($("buildBatteryAh").value);
+const batteryQty = Number($("buildBatteryQty").value);
+const ats = $("buildATS").value;
   const net = $("buildNet").value;
 
   if (!Number.isFinite(panelW) || panelW < 100) {
@@ -403,7 +406,16 @@ function generatePVBuild() {
     alert("Off-grid systems do not qualify for ordinary grid-export net metering. Select a grid-connected system.");
     return;
   }
-
+if (battery === "include" || type === "Off-grid") {
+  if (
+    !Number.isFinite(batteryVoltage) || batteryVoltage <= 0 ||
+    !Number.isFinite(batteryAh) || batteryAh <= 0 ||
+    !Number.isInteger(batteryQty) || batteryQty < 1
+  ) {
+    alert("Enter valid battery voltage, Ah capacity and module quantity.");
+    return;
+  }
+}
   const panelCount = Math.ceil(kw * 1000 / panelW);
 
   currentBuildItems = [
@@ -466,15 +478,21 @@ function generatePVBuild() {
   ];
 
   if (battery === "include" || type === "Off-grid") {
-    currentBuildItems.push({
-      name: "LiFePO4 Battery and BMS",
-      category: "Battery Storage",
-      quantity: 1,
-      unit: "lot",
-      description: "Battery capacity, voltage and parallel quantity require load and autonomy calculations."
-    });
-  }
+  const batteryEnergyKwh =
+    (batteryVoltage * batteryAh * batteryQty) / 1000;
 
+  currentBuildItems.push({
+    name: "LiFePO4 Battery and BMS",
+    category: "Battery Storage",
+    quantity: batteryQty,
+    unit: "modules",
+    description:
+      batteryVoltage + " V × " +
+      batteryAh + " Ah per module; " +
+      batteryEnergyKwh.toFixed(2) +
+      " kWh nominal combined energy. Verify usable capacity, BMS limits, inverter compatibility and bank configuration."
+  });
+}
   if (ats === "yes") {
     currentBuildItems.push({
       name: "Automatic Transfer Switch",
