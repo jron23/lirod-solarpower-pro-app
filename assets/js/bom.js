@@ -241,23 +241,52 @@ function loadDesign(){designs=read(DK);active=designs.find(d=>String(d.id)===$("
 // changing the saved PV panel quantity.
 
 function matchRef(x){
-  const key = String(x.name || x.item || "").trim().toLowerCase();
-  const category = String(x.category || "").trim().toLowerCase();
+  const key = String(x.name || x.item || "")
+    .trim().toLowerCase();
+
+  const category = String(x.category || "")
+    .trim().toLowerCase();
+
+  const aliases = {
+    "solar pv module": [
+      "monocrystalline pv module",
+      "solar panel",
+      "solar pv module"
+    ],
+    "hybrid solar inverter": [
+      "hybrid solar inverter"
+    ],
+    "lifepo4 battery and bms": [
+      "lifepo4 battery",
+      "lifepo4 battery and bms"
+    ]
+  };
+
+  const acceptedNames = [
+    key,
+    ...(aliases[key] || [])
+  ];
 
   return catalog.find(c => {
-    const savedName = String(c.name || c.item || "").trim().toLowerCase();
-    const savedCategory = String(c.category || "").trim().toLowerCase();
-    const sameName = savedName === key;
+    const savedName = String(c.name || c.item || "")
+      .trim().toLowerCase();
+
+    const savedCategory = String(c.category || "")
+      .trim().toLowerCase();
+
+    const sameName = acceptedNames.includes(savedName);
+
     const sameSolarPanelCategory =
-      category.includes("solar panel") &&
+      (key === "solar pv module" ||
+       category.includes("solar panel")) &&
       savedCategory.includes("solar panel");
+
     const price = Number(c.price ?? c.unitPrice ?? 0);
 
     return (sameName || sameSolarPanelCategory) &&
       Number.isFinite(price) && price > 0;
   });
 }
-
 function addRef(x){
   const name = x.name || x.item || "Catalog item";
   const category = String(x.category || "").toLowerCase();
