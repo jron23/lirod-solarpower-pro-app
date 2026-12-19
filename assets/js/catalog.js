@@ -348,6 +348,17 @@ const buildPanel = `
         <option value="include">Include battery - capacity to be engineered</option>
       </select>
     </label>
+    <label>Battery Module Voltage (V)
+  <input id="buildBatteryVoltage" type="number" min="12" max="1000" step="0.1" value="51.2">
+</label>
+
+<label>Battery Capacity (Ah)
+  <input id="buildBatteryAh" type="number" min="1" max="5000" value="300">
+</label>
+
+<label>Number of Battery Modules
+  <input id="buildBatteryQty" type="number" min="1" max="100" step="1" value="1">
+</label>
     <label>ATS Option
       <select id="buildATS">
         <option value="no">Not included</option>
