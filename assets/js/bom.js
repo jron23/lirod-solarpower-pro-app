@@ -310,6 +310,64 @@ function addRef(x){
 }
 
 function importQueue(){let q=read(QK);if(!q.length)return;let count=q.length;q.forEach(addRef);try{save(QK,[])}catch{}$("bomQueueNotice").innerHTML=`<p class="note">Imported ${count} queued catalog reference(s). Matching BOM lines were reused where possible. Review quantities and prices.</p>`;renderItems()}
+  function importSuggestedBuild(){
+  const queue = read(QK);
+  let meta = null;
+
+  try {
+    meta = JSON.parse(
+      localStorage.getItem(
+        "lirodSolarPowerPro.suggestedBuildMeta.v1"
+      ) || "null"
+    );
+  } catch(error) {
+    alert("Unable to read suggested build details.");
+    return;
+  }
+
+  if(!queue.length || !meta){
+    alert("No complete suggested build found. Generate a build first.");
+    return;
+  }
+
+  items = queue.map(x => item(
+    x.name || "Equipment",
+    x.description || "Suggested PV system equipment",
+    Number(x.quantity) || 1,
+    x.unit || "pcs",
+    "Suggested build — verify specifications and quantities",
+    0,
+    "PV System Build Library"
+  ));
+
+  active = {
+    id: "suggested-" + Date.now(),
+    name: meta.systemType + " " +
+      meta.requestedCapacityKw + " kW Suggested Build",
+    location: "To be confirmed",
+    installedKwp: Number(meta.actualArrayKwp) || 0,
+    panelCount: Number(meta.panelCount) || 0
+  };
+
+  save(QK, []);
+
+  $("bomQueueNotice").innerHTML =
+    `<p class="note">
+      Imported ${items.length} suggested build items.
+      ${e(meta.systemType)} ·
+      ${n(meta.requestedCapacityKw)} kW requested ·
+      ${n(meta.actualArrayKwp).toFixed(2)} kWp PV array.
+      Review all quantities and specifications.
+    </p>`;
+
+  renderItems();
+  updateTotals();
+}
+
+$("importSuggestedBuild").addEventListener(
+  "click",
+  importSuggestedBuild
+);
 function searchCatalog(){catalog=read(CK);let q=$("bomCatalogSearch").value.trim().toLowerCase(),found=catalog.filter(x=>!q||[x.name,x.item,x.brand,x.model,x.category,x.description].join(" ").toLowerCase().includes(q)).slice(0,12);$("bomCatalogResults").innerHTML=found.length?found.map((x,i)=>{let s=matchRef(x),p=s?n(s.price??s.unitPrice):n(x.price??x.unitPrice);return`<div class="project-row"><div><strong>${e(x.name||x.item||"Catalog item")}</strong><br><small>${e([x.brand,x.model,x.supplier].filter(Boolean).join(" · ")||"Catalog reference")} — ${p?m(p):"Price not verified"}</small></div><button data-add="${i}">Add / Match</button></div>`}).join(""):'<p class="empty">No matching saved supplier reference. Add one in Philippine PV Catalog or enter manually.</p>';$("bomCatalogResults").querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>{addRef(found[Number(b.dataset.add)]);renderItems()}))}
 
 function renderSaved(){
