@@ -740,7 +740,7 @@ const surveyHtml=`
   }
 
   .totals {
-    margin-top: 5px;
+    margin-top: 8px;
     line-height: 1.35;
   }
 
