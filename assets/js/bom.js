@@ -693,7 +693,7 @@ const surveyHtml=`
 
   @page {
   size: A4;
-  margin: 10mm 5mm 5mm 5mm;
+  margin: 8mm 5mm 5mm 5mm;
 }
 }
 
