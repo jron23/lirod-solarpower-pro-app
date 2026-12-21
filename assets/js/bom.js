@@ -760,6 +760,19 @@ const surveyHtml=`
   }
   /* Landscape printing correction */
 
+@page landscape {
+  size: A4 landscape;
+  margin: 5mm;
+}
+
+@media print {
+
+  html,
+  body {
+    max-width: 100% !important;
+    overflow: visible !important;
+  }
+
   table {
     width: 100% !important;
     table-layout: fixed;
@@ -773,9 +786,9 @@ const surveyHtml=`
 
   img {
     max-width: 100% !important;
-  } 
-}
+  }
 
+}
 
     </style>
     </head>
