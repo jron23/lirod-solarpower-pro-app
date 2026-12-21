@@ -471,18 +471,21 @@ function renderSaved(){
       showSavedBom(record);
     });
   });
-  $("savedBoms").querySelectorAll("[data-edit]").forEach(button=>{
-  button.addEventListener("click",()=>{
-    try{
+    $("savedBoms").querySelectorAll("[data-edit]").forEach(button=>{
+    button.addEventListener("click",()=>{
       const record=boms.find(x=>String(x.id)===button.dataset.edit);
       if(!record)return alert("Saved BOM record not found.");
 
       loadSavedBomForEdit(record);
+    });
+  });
 
   $("savedBoms").querySelectorAll("[data-del]").forEach(button=>{
     button.addEventListener("click",()=>{
       if(!confirm("Delete this saved BOM?"))return;
+
       boms=boms.filter(x=>String(x.id)!==button.dataset.del);
+
       try{
         save(BK,boms);
         renderSaved();
