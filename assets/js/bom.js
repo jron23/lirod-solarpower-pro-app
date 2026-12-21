@@ -780,7 +780,19 @@ table {
         procurement and installation.
       </p>
       <script>
-        window.onload=()=>setTimeout(()=>window.print(),700);
+        window.onload=async()=>{
+  const images=Array.from(document.images);
+
+  await Promise.all(images.map(img=>{
+    if(img.complete) return Promise.resolve();
+    return new Promise(resolve=>{
+      img.onload=resolve;
+      img.onerror=resolve;
+    });
+  }));
+
+  setTimeout(()=>window.print(),1000);
+};
       <\/script>
     </body>
     </html>
