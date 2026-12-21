@@ -473,9 +473,20 @@ function renderSaved(){
   });
   $("savedBoms").querySelectorAll("[data-edit]").forEach(button=>{
   button.addEventListener("click",()=>{
-    const record=boms.find(x=>String(x.id)===button.dataset.edit);
-    if(!record)return alert("Saved BOM record not found.");
-    loadSavedBomForEdit(record);
+    try{
+      const record=boms.find(x=>String(x.id)===button.dataset.edit);
+      if(!record)return alert("Saved BOM record not found.");
+
+      loadSavedBomForEdit(record);
+
+      alert("EDIT MODE OPENED: "+record.name);
+      $("bomDesignInfo").scrollIntoView({
+        behavior:"smooth",
+        block:"center"
+      });
+    }catch(error){
+      alert("EDIT ERROR: "+error.message);
+    }
   });
 });
 
