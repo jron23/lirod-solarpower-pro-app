@@ -708,10 +708,9 @@ const surveyHtml=`
   }
 
   body {
-    font-family: Arial, sans-serif;
-    font-size: 10px;
-    zoom: 0.90;
-  }
+  font-family: Arial, sans-serif;
+  font-size: 10px;
+}
 
   header {
     break-inside: avoid;
