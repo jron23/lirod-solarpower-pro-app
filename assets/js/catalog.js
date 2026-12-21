@@ -5,9 +5,15 @@
   
 const catalog = [
   {category:"Solar Panels",name:"Monocrystalline PV Module",description:"Solar photovoltaic panel. Verify wattage, Voc, Vmp, Isc and datasheet.",unit:"pcs"},
-  {category:"Hybrid Inverters",name:"Hybrid Solar Inverter",description:"Hybrid inverter. Verify rated power, battery voltage and MPPT limits.",unit:"unit"},
-  {category:"Grid Inverters",name:"Grid-Tie Solar Inverter",description:"Grid-connected inverter. Verify AC output and grid requirements.",unit:"unit"},
-  {category:"Off-Grid Inverters",name:"Off-Grid Solar Inverter",description:"Standalone inverter. Verify output rating and battery compatibility.",unit:"unit"},
+  {category:"Hybrid Inverters",name:"Deye SUN-6K-SG04LP1-EU-SM2",description:"Deye 6 kW single-phase hybrid inverter. Verify exact regional suffix, battery compatibility and MPPT limits.",unit:"unit"},
+  {category:"Hybrid Inverters",name:"Solis S6-EH1P6K-L-PLUS",description:"Solis 6 kW single-phase hybrid inverter. Verify battery voltage, MPPT limits and backup output.",unit:"unit"},
+  {category:"Hybrid Inverters",name:"GoodWe ES Series GW6000-ES",description:"GoodWe single-phase hybrid inverter model family. Confirm exact model suffix and battery compatibility.",unit:"unit"},
+  {category:"Hybrid Inverters",name:"Sungrow SH6.0RS",description:"Sungrow 6 kW single-phase hybrid inverter. Verify battery compatibility and local model availability.",unit:"unit"},
+  {category:"Hybrid Inverters",name:"Growatt SPH 6000TL BL-UP",description:"Growatt single-phase hybrid inverter. Confirm exact revision, battery voltage and grid requirements.",unit:"unit"},
+  {category:"Off-Grid Inverters",name:"Growatt SPF 5000 ES",description:"Growatt 5 kW off-grid inverter. Verify battery voltage, PV input limits and parallel capability.",unit:"unit"},
+  {category:"Hybrid Inverters",name:"Deye SUN-5K-SG05LP1-EU",description:"Deye low-voltage hybrid/off-grid capable inverter family. Confirm exact suffix and operating mode.",unit:"unit"},
+  {category:"Grid Inverters",name:"Growatt MIN 5000TL-X",description:"Growatt 5 kW grid-tie inverter. Verify grid certification and local utility requirements.",unit:"unit"},
+  {category:"Grid Inverters",name:"Solis S5-GR1P5K",description:"Solis 5 kW single-phase grid-tie inverter. Verify exact revision and grid compliance.",unit:"unit"},
   {category:"Battery Storage",name:"LiFePO4 Battery",description:"Lithium iron phosphate battery. Verify nominal voltage, capacity and BMS.",unit:"unit"},
   {category:"Mounting Systems",name:"PV Mounting Rail",description:"Solar panel mounting rail. Verify roof type and structural requirements.",unit:"length"},
   {category:"Mounting Systems",name:"Roof Mounting Accessories",description:"Roof hooks, clamps, brackets and fasteners.",unit:"set"},
