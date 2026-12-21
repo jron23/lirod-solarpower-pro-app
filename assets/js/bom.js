@@ -691,9 +691,10 @@ const surveyHtml=`
 
 /* LiRod SolarPower Pro - Safari Print Fix */
 
-@page {
+  @page {
   size: A4;
-  margin: 5mm;
+  margin: 10mm 5mm 5mm 5mm;
+}
 }
 
 @media print {
