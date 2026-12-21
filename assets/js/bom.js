@@ -693,7 +693,7 @@ const surveyHtml=`
 
   @page {
   size: A4;
-  margin: 2mm 5mm 5mm 5mm;
+  margin: 10mm 5mm 5mm 5mm;
 }
 }
 
@@ -740,7 +740,7 @@ const surveyHtml=`
   }
 
   .totals {
-    margin-top: 8px;
+    margin-top: 5px;
     line-height: 1.35;
   }
 
