@@ -689,7 +689,7 @@ const surveyHtml=`
         @media print{body{margin:12mm}}
         
 
-/* LiRod SolarPower Pro - Clean PDF Pagination */
+/* LiRod SolarPower Pro - Corrected PDF Pagination */
 
 @page {
   size: A4;
@@ -702,9 +702,13 @@ const surveyHtml=`
     padding: 0 !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+
   .totals {
     margin-top: 10px;
     line-height: 1.5;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   .grand {
@@ -715,9 +719,10 @@ const surveyHtml=`
   .note {
     font-size: 9px;
     margin-top: 8px;
-    page-break-before: avoid;
     break-before: avoid;
-  }
+    page-break-before: avoid;
+    break-after: auto;
+    page-break-after: auto;
   }
 
   thead {
@@ -744,6 +749,11 @@ const surveyHtml=`
   img {
     max-width: 100%;
     height: auto;
+  }
+
+  body > :last-child {
+    page-break-after: auto !important;
+    break-after: auto !important;
   }
 }
 
