@@ -473,23 +473,11 @@ function renderSaved(){
   });
   $("savedBoms").querySelectorAll("[data-edit]").forEach(button=>{
   button.addEventListener("click",()=>{
-    try{
-      const record=boms.find(x=>String(x.id)===button.dataset.edit);
-      if(!record)return alert("Saved BOM record not found.");
-
-      loadSavedBomForEdit(record);
-
-      alert("EDIT MODE OPENED: "+record.name);
-      $("bomDesignInfo").scrollIntoView({
-        behavior:"smooth",
-        block:"center"
-      });
-    }catch(error){
-      alert("EDIT ERROR: "+error.message);
-    }
+    const record=boms.find(x=>String(x.id)===button.dataset.edit);
+    if(!record)return alert("Saved BOM record not found.");
+    loadSavedBomForEdit(record);
   });
 });
-
   $("savedBoms").querySelectorAll("[data-del]").forEach(button=>{
     button.addEventListener("click",()=>{
       if(!confirm("Delete this saved BOM?"))return;
