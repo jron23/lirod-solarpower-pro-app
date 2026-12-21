@@ -686,25 +686,31 @@ const surveyHtml=`
         .totals{margin-top:20px;line-height:2}
         .grand{font-size:24px;font-weight:bold;color:#174b42;border-top:2px solid #174b42;padding-top:10px}
         .note{font-size:10px;color:#687b78;margin-top:25px}
-        @media print{body{margin:12mm}}
+    
         
-
 /* LiRod SolarPower Pro - Safari PDF Print Fix */
 
+
 @page {
-  margin: 10mm;
+  size: A4 portrait;
+  margin: 8mm;
 }
 
 @media print {
   html, body {
     margin: 0 !important;
     padding: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
 
   body {
-    font-size: 11px;
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    zoom: 0.90;
   }
 
   header {
@@ -723,23 +729,24 @@ const surveyHtml=`
   }
 
   tr {
-    page-break-inside: avoid;
     break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   .totals {
-    margin-top: 10px;
-    line-height: 1.5;
+    margin-top: 8px;
+    line-height: 1.35;
   }
 
   .grand {
     font-size: 18px;
-    padding-top: 5px;
+    padding-top: 4px;
   }
 
   .note {
     font-size: 9px;
-    margin-top: 8px;
+    margin-top: 6px;
+    margin-bottom: 0;
   }
 
   img {
