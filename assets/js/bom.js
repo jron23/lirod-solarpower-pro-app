@@ -479,16 +479,6 @@ function renderSaved(){
 
       loadSavedBomForEdit(record);
 
-      alert("EDIT MODE OPENED: "+record.name);
-      $("bomDesignInfo").scrollIntoView({
-        behavior:"smooth",
-        block:"center"
-      });
-    }catch(error){
-      alert("EDIT ERROR: "+error.message);
-    }
-  });
-});
   $("savedBoms").querySelectorAll("[data-del]").forEach(button=>{
     button.addEventListener("click",()=>{
       if(!confirm("Delete this saved BOM?"))return;
