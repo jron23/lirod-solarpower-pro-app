@@ -688,7 +688,7 @@ const surveyHtml=`
         .note{font-size:10px;color:#687b78;margin-top:25px}
         @media print{body{margin:12mm}}
         
-* LiRod
+/* LiRod SolarPower Pro - PDF pagination */
 
       </style>
     </head>
