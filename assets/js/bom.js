@@ -688,8 +688,8 @@ const surveyHtml=`
         .note{font-size:10px;color:#687b78;margin-top:25px}
     
         
-/* LiRod SolarPower Pro - Safari PDF Print Fix */
 
+/* LiRod SolarPower Pro - Safari Print Fix */
 
 @page {
   size: A4 portrait;
@@ -697,20 +697,25 @@ const surveyHtml=`
 }
 
 @media print {
-  html, body {
-    margin: 0 !important;
-    padding: 0 !important;
+
+  html,
+  body {
+    width: auto !important;
     height: auto !important;
     min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
     overflow: visible !important;
-    -webkit-print-color-adjust: exact;
+    -webkit-text-size-adjust: 100%;
     print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 
   body {
-  font-family: Arial, sans-serif;
-  font-size: 10px;
-}
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    color: #263b40;
+  }
 
   header {
     break-inside: avoid;
@@ -720,6 +725,8 @@ const surveyHtml=`
   table {
     width: 100%;
     border-collapse: collapse;
+    font-size: 10px;
+    break-inside: auto;
     page-break-inside: auto;
   }
 
@@ -752,7 +759,9 @@ const surveyHtml=`
     max-width: 100%;
     height: auto;
   }
+
 }
+
 
     </style>
     </head>
