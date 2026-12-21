@@ -551,7 +551,11 @@ function loadSavedBomForEdit(record){
   set("bomAcRoute",ei.acRouteM);
   set("bomAcAllow",ei.acAllowance);
   set("bomStrings",ei.strings);
-
+  set("bomDcIso",ei.dcIsolators);
+  set("bomDcSpd",ei.dcSpd);
+  set("bomAcBrk",ei.acBreakers);
+  set("bomAcSpd",ei.acSpd);
+  
   items=JSON.parse(JSON.stringify(record.items||[]));
 
   set("bomMarkup",record.markupRate??20);
@@ -789,7 +793,11 @@ $("saveBom").addEventListener("click",()=>{
         pvAllowance:n($("bomPvAllow").value),
         acRouteM:n($("bomAcRoute").value),
         acAllowance:n($("bomAcAllow").value),
-        strings:n($("bomStrings").value)
+        strings:n($("bomStrings").value),
+        dcIsolators:n($("bomDcIso").value),
+        dcSpd:n($("bomDcSpd").value),
+        acBreakers:n($("bomAcBrk").value),
+        acSpd:n($("bomAcSpd").value)
       },
 
       items:JSON.parse(JSON.stringify(items)),
