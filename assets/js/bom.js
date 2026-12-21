@@ -702,6 +702,22 @@ const surveyHtml=`
     padding: 0 !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  .totals {
+    margin-top: 10px;
+    line-height: 1.5;
+  }
+
+  .grand {
+    font-size: 18px;
+    padding-top: 5px;
+  }
+
+  .note {
+    font-size: 9px;
+    margin-top: 8px;
+    page-break-before: avoid;
+    break-before: avoid;
+  }
   }
 
   thead {
