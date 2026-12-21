@@ -493,6 +493,75 @@ function renderSaved(){
   });
 }
 
+function loadSavedBomForEdit(record){
+  if(!record)return alert("Saved BOM record not found.");
+
+  editingBomId=String(record.id);
+
+  active={
+    id:record.designId||("saved-"+record.id),
+    name:record.name||"Saved BOM",
+    location:record.location||"",
+    installedKwp:n(record.capacityKwp),
+    panelCount:n(record.panelCount)
+  };
+
+  $("bomDesignInfo").innerHTML=
+    `<p class="note">Editing saved BOM: ${e(record.name)}. Save BOM will update this record.</p>`;
+
+  const set=(id,value)=>{
+    const el=$(id);
+    if(el&&value!==undefined&&value!==null)el.value=value;
+  };
+
+  set("bomRoof",record.roofType);
+
+  const s=record.roofSurvey||{};
+  set("roofSurveyStatus",s.status);
+  set("roofSurveyProfile",s.profile);
+  set("roofSurveySheetThickness",s.sheetThicknessMm);
+  set("roofSurveyPurlinType",s.purlinType);
+  set("roofSurveyPurlinWidth",s.purlinWidthMm);
+  set("roofSurveyPurlinDepth",s.purlinDepthMm);
+  set("roofSurveyPurlinThickness",s.purlinThicknessMm);
+  set("roofSurveyPurlinSpacing",s.purlinSpacingM);
+  set("roofSurveyApprovedSpan",s.approvedRailSupportSpanM);
+  set("roofSurveyAttachment",s.attachment);
+  set("roofSurveyBy",s.surveyedBy);
+  set("roofSurveyDate",s.surveyDate);
+  set("roofSurveyNotes",s.notes);
+
+  const mi=record.mountingInputs||{};
+  set("bomOrientation",mi.orientation);
+  set("bomPPR",mi.panelsPerRow);
+  set("bomRows",mi.rows);
+  set("bomLen",mi.moduleLengthMm);
+  set("bomWid",mi.moduleWidthMm);
+  set("bomRailLines",mi.railLines);
+  set("bomRailStock",mi.railStockLengthM);
+  set("bomSupportSpacing",mi.supportSpacingM);
+  set("bomFastenersPerFoot",mi.fastenersPerFoot);
+
+  const ei=record.engineeringInputs||{};
+  set("bomPvRoute",ei.pvRouteM);
+  set("bomPvAllow",ei.pvAllowance);
+  set("bomAcRoute",ei.acRouteM);
+  set("bomAcAllow",ei.acAllowance);
+  set("bomStrings",ei.strings);
+
+  items=JSON.parse(JSON.stringify(record.items||[]));
+
+  set("bomMarkup",record.markupRate??20);
+  set("bomLabor",record.labor??15000);
+  set("bomTransport",record.transport??1500);
+
+  renderItems();
+  updateTotals();
+
+  $("savedBomViewer").hidden=true;
+  $("bomItems").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
 function showSavedBom(record){
   savedRecordToPrint=record;
   const rows=(record.items||[]).map(x=>`
@@ -680,7 +749,36 @@ attachment:$("roofSurveyAttachment").value,
 surveyedBy:$("roofSurveyBy").value,
 surveyDate:$("roofSurveyDate").value,
 notes:$("roofSurveyNotes").value
-},mountingInputs:{orientation:$("bomOrientation").value,panelsPerRow:n($("bomPPR").value),rows:n($("bomRows").value),moduleLengthMm:n($("bomLen").value),moduleWidthMm:n($("bomWid").value),railLines:n($("bomRailLines").value),railStockLengthM:n($("bomRailStock").value),supportSpacingM:n($("bomSupportSpacing").value),fastenersPerFoot:n($("bomFastenersPerFoot").value)},engineeringInputs:{pvRouteM:n($("bomPvRoute").value),pvAllowance:n($("bomPvAllow").value),acRouteM:n($("bomAcRoute").value),acAllowance:n($("bomAcAllow").value),strings:n($("bomStrings").value)},items:JSON.parse(JSON.stringify(items)),pricingAudit:audit,...t,created:new Date().toISOString()};boms.unshift(record);try{save(BK,boms);renderSaved();alert(audit.ready
+},mountingInputs:{orientation:$("bomOrientation").value,
+  panelsPerRow:n($("bomPPR").value),
+  rows:n($("bomRows").value),
+  moduleLengthMm:n($("bomLen").value),
+  moduleWidthMm:n($("bomWid").value),
+  railLines:n($("bomRailLines").value),
+  railStockLengthM:n($("bomRailStock").value),
+  supportSpacingM:n($("bomSupportSpacing").value),
+  fastenersPerFoot:n($("bomFastenersPerFoot").value)},
+  engineeringInputs:{pvRouteM:n($("bomPvRoute").value),
+  pvAllowance:n($("bomPvAllow").value),
+  acRouteM:n($("bomAcRoute").value),
+  acAllowance:n($("bomAcAllow").value),
+  strings:n($("bomStrings").value)},
+  items:JSON.parse(JSON.stringify(items)),pricingAudit:audit,...t,
+  created:new Date().toISOString()};
+  if(editingBomId){
+  const index=boms.findIndex(x=>String(x.id)===editingBomId);
+  if(index>=0){
+    record.id=editingBomId;
+    record.created=boms[index].created||record.created;
+    boms[index]=record;
+  }else{
+    boms.unshift(record);
+  }
+  editingBomId=null;
+}else{
+  boms.unshift(record);
+}
+renderSaved();alert(audit.ready
   ? "Complete BOM saved. Supplier pricing checks passed."
   : "Draft BOM saved on this device. Missing or unverified prices remain flagged; do not issue a final customer quotation yet.")}catch{boms.shift();alert("Unable to save BOM.")}});
 $("printBom").addEventListener("click",()=>{if(!active)return alert("Load a saved PV design first.");printDoc()});
