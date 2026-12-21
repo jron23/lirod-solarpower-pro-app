@@ -730,40 +730,44 @@ const surveyHtml=`
   font-size: 10px;
 }
 
-th:nth-child(1),
-td:nth-child(1) {
-  width: 7%;
+.bom-print-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
 }
 
-th:nth-child(2),
-td:nth-child(2) {
-  width: 34%;
+.bom-print-table th:nth-child(1),
+.bom-print-table td:nth-child(1) { width: 8%; }
+
+.bom-print-table th:nth-child(2),
+.bom-print-table td:nth-child(2) { width: 38%; }
+
+.bom-print-table th:nth-child(3),
+.bom-print-table td:nth-child(3) {
+  width: 4%;
+  padding-left: 2px;
+  padding-right: 2px;
+  text-align: center;
+  white-space: nowrap;
 }
 
-th:nth-child(3),
-td:nth-child(3) {
-  width: 6%;
+.bom-print-table th:nth-child(4),
+.bom-print-table td:nth-child(4) {
+  width: 4%;
+  padding-left: 2px;
+  padding-right: 2px;
+  text-align: center;
+  white-space: nowrap;
 }
 
-th:nth-child(4),
-td:nth-child(4) {
-  width: 7%;
-}
+.bom-print-table th:nth-child(5),
+.bom-print-table td:nth-child(5) { width: 13%; }
 
-th:nth-child(5),
-td:nth-child(5) {
-  width: 14%;
-}
+.bom-print-table th:nth-child(6),
+.bom-print-table td:nth-child(6) { width: 14%; }
 
-th:nth-child(6),
-td:nth-child(6) {
-  width: 14%;
-}
-
-th:nth-child(7),
-td:nth-child(7) {
-  width: 18%;
-}
+.bom-print-table th:nth-child(7),
+.bom-print-table td:nth-child(7) { width: 19%; }
   thead {
     display: table-header-group;
   }
