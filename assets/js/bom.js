@@ -726,10 +726,44 @@ const surveyHtml=`
   table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 9px;
+  table-layout: fixed;
+  font-size: 10px;
 }
-  }
 
+th:nth-child(1),
+td:nth-child(1) {
+  width: 7%;
+}
+
+th:nth-child(2),
+td:nth-child(2) {
+  width: 34%;
+}
+
+th:nth-child(3),
+td:nth-child(3) {
+  width: 6%;
+}
+
+th:nth-child(4),
+td:nth-child(4) {
+  width: 7%;
+}
+
+th:nth-child(5),
+td:nth-child(5) {
+  width: 14%;
+}
+
+th:nth-child(6),
+td:nth-child(6) {
+  width: 14%;
+}
+
+th:nth-child(7),
+td:nth-child(7) {
+  width: 18%;
+}
   thead {
     display: table-header-group;
   }
