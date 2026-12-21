@@ -734,56 +734,112 @@ $("loadBomDesign").addEventListener("click",loadDesign);$("addBomItem").addEvent
 ["bomMarkup","bomLabor","bomTransport"].forEach(id=>$(id).addEventListener("input",updateTotals));
 ["bomPPR","bomRows","bomLen","bomWid","bomRailLines","bomRailStock","bomOrientation","bomRoof","bomSupportSpacing","bomFastenersPerFoot"].forEach(id=>{ $(id).addEventListener("input",mountCalc);$(id).addEventListener("change",mountCalc)});
 ["bomPvRoute","bomPvAllow","bomAcRoute","bomAcAllow","bomStrings","bomDcIso","bomDcSpd","bomAcBrk","bomAcSpd"].forEach(id=>$(id).addEventListener("input",electricalCalc));
-$("saveBom").addEventListener("click",()=>{if(!active)return alert("Load a saved PV design first.");
-let t=totals(),audit=pricingAudit();
 
-let record={id:String(Date.now()),name:active.name||"Untitled BOM",location:active.location||"",designId:active.id,capacityKwp:active.installedKwp,panelCount:active.panelCount,roofType:$("bomRoof").value,
-roofSurvey:{
-status:$("roofSurveyStatus").value,
-profile:$("roofSurveyProfile").value,
-sheetThicknessMm:n($("roofSurveySheetThickness").value),
-purlinType:$("roofSurveyPurlinType").value,
-purlinWidthMm:n($("roofSurveyPurlinWidth").value),
-purlinDepthMm:n($("roofSurveyPurlinDepth").value),
-purlinThicknessMm:n($("roofSurveyPurlinThickness").value),
-purlinSpacingM:n($("roofSurveyPurlinSpacing").value),
-approvedRailSupportSpanM:n($("roofSurveyApprovedSpan").value),
-attachment:$("roofSurveyAttachment").value,
-surveyedBy:$("roofSurveyBy").value,
-surveyDate:$("roofSurveyDate").value,
-notes:$("roofSurveyNotes").value
-},mountingInputs:{orientation:$("bomOrientation").value,
-  panelsPerRow:n($("bomPPR").value),
-  rows:n($("bomRows").value),
-  moduleLengthMm:n($("bomLen").value),
-  moduleWidthMm:n($("bomWid").value),
-  railLines:n($("bomRailLines").value),
-  railStockLengthM:n($("bomRailStock").value),
-  supportSpacingM:n($("bomSupportSpacing").value),
-  fastenersPerFoot:n($("bomFastenersPerFoot").value)},
-  engineeringInputs:{pvRouteM:n($("bomPvRoute").value),
-  pvAllowance:n($("bomPvAllow").value),
-  acRouteM:n($("bomAcRoute").value),
-  acAllowance:n($("bomAcAllow").value),
-  strings:n($("bomStrings").value)},
-  items:JSON.parse(JSON.stringify(items)),pricingAudit:audit,...t,
-  created:new Date().toISOString()};
-  if(editingBomId){
-  const index=boms.findIndex(x=>String(x.id)===editingBomId);
-  if(index>=0){
-    record.id=editingBomId;
-    record.created=boms[index].created||record.created;
-    boms[index]=record;
-  }else{
-    boms.unshift(record);
+$("saveBom").addEventListener("click",()=>{
+  if(!active){
+    return alert("Load a saved PV design first.");
   }
-  editingBomId=null;
-}else{
-  boms.unshift(record);
-}
-renderSaved();alert(audit.ready
-  ? "Complete BOM saved. Supplier pricing checks passed."
-  : "Draft BOM saved on this device. Missing or unverified prices remain flagged; do not issue a final customer quotation yet.")}catch{boms.shift();alert("Unable to save BOM.")}});
+
+  const previousBoms=JSON.parse(JSON.stringify(boms));
+  const previousEditingBomId=editingBomId;
+
+  try{
+    const t=totals();
+    const audit=pricingAudit();
+
+    const record={
+      id:String(Date.now()),
+      name:active.name||"Untitled BOM",
+      location:active.location||"",
+      designId:active.id,
+      capacityKwp:active.installedKwp,
+      panelCount:active.panelCount,
+      roofType:$("bomRoof").value,
+
+      roofSurvey:{
+        status:$("roofSurveyStatus").value,
+        profile:$("roofSurveyProfile").value,
+        sheetThicknessMm:n($("roofSurveySheetThickness").value),
+        purlinType:$("roofSurveyPurlinType").value,
+        purlinWidthMm:n($("roofSurveyPurlinWidth").value),
+        purlinDepthMm:n($("roofSurveyPurlinDepth").value),
+        purlinThicknessMm:n($("roofSurveyPurlinThickness").value),
+        purlinSpacingM:n($("roofSurveyPurlinSpacing").value),
+        approvedRailSupportSpanM:n($("roofSurveyApprovedSpan").value),
+        attachment:$("roofSurveyAttachment").value,
+        surveyedBy:$("roofSurveyBy").value,
+        surveyDate:$("roofSurveyDate").value,
+        notes:$("roofSurveyNotes").value
+      },
+
+      mountingInputs:{
+        orientation:$("bomOrientation").value,
+        panelsPerRow:n($("bomPPR").value),
+        rows:n($("bomRows").value),
+        moduleLengthMm:n($("bomLen").value),
+        moduleWidthMm:n($("bomWid").value),
+        railLines:n($("bomRailLines").value),
+        railStockLengthM:n($("bomRailStock").value),
+        supportSpacingM:n($("bomSupportSpacing").value),
+        fastenersPerFoot:n($("bomFastenersPerFoot").value)
+      },
+
+      engineeringInputs:{
+        pvRouteM:n($("bomPvRoute").value),
+        pvAllowance:n($("bomPvAllow").value),
+        acRouteM:n($("bomAcRoute").value),
+        acAllowance:n($("bomAcAllow").value),
+        strings:n($("bomStrings").value)
+      },
+
+      items:JSON.parse(JSON.stringify(items)),
+      pricingAudit:audit,
+      ...t,
+      created:new Date().toISOString()
+    };
+
+    if(editingBomId){
+      const index=boms.findIndex(
+        x=>String(x.id)===editingBomId
+      );
+
+      if(index>=0){
+        record.id=editingBomId;
+        record.created=boms[index].created||record.created;
+        boms[index]=record;
+      }else{
+        boms.unshift(record);
+      }
+    }else{
+      boms.unshift(record);
+    }
+
+    // Save before displaying success.
+    save(BK,boms);
+
+    // Clear edit mode only after successful persistence.
+    editingBomId=null;
+
+    renderSaved();
+
+    alert(audit.ready
+      ? "Complete BOM saved successfully."
+      : "Draft BOM saved successfully. Some prices still need verification."
+    );
+
+  }catch(error){
+
+    // Restore the previous in-memory records.
+    boms=previousBoms;
+    editingBomId=previousEditingBomId;
+
+    alert(
+      "Unable to save BOM. Existing saved records were preserved.\n"+
+      error.message
+    );
+  }
+});
+
 $("printBom").addEventListener("click",()=>{if(!active)return alert("Load a saved PV design first.");printDoc()});
 
 function printSavedDoc(){
