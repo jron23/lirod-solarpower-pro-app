@@ -687,6 +687,52 @@ const surveyHtml=`
         .grand{font-size:24px;font-weight:bold;color:#174b42;border-top:2px solid #174b42;padding-top:10px}
         .note{font-size:10px;color:#687b78;margin-top:25px}
         @media print{body{margin:12mm}}
+        
+/* LiRod SolarPower Pro - PDF pagination improvements */
+
+thead {
+  display: table-header-group;
+}
+
+tfoot {
+  display: table-footer-group;
+}
+
+tr {
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+th, td {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+h1, h2, h3 {
+  page-break-after: avoid;
+  break-after: avoid;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+table {
+  page-break-inside: auto;
+  break-inside: auto;
+}
+
+@media print {
+  body {
+    margin: 0;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
       </style>
     </head>
     <body>
