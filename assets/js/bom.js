@@ -693,7 +693,8 @@ const surveyHtml=`
 
 @page {
   size: A4 portrait;
-  margin: 8mm;
+  margin: 5mm;
+}
 }
 
 @media print {
@@ -712,9 +713,9 @@ const surveyHtml=`
   }
 
   body {
-    font-family: Arial, sans-serif;
-    font-size: 10px;
-    color: #263b40;
+  font-family: Arial, sans-serif;
+  font-size: 9px;
+  color: #263b40;
   }
 
   header {
@@ -723,11 +724,10 @@ const surveyHtml=`
   }
 
   table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 10px;
-    break-inside: auto;
-    page-break-inside: auto;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9px;
+}
   }
 
   thead {
