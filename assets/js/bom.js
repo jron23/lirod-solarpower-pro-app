@@ -842,7 +842,7 @@ td:nth-child(7) {
         <b>Location:</b> ${e(active.location||"Not specified")}<br>
         <b>Prepared:</b> ${new Date().toLocaleDateString()}
       </div>
-      ${surveyHtml}<table>
+      ${surveyHtml}<table class="bom-print-table">
         <thead>
           <tr>
             <th>Item</th><th>Description</th><th>Qty</th>
