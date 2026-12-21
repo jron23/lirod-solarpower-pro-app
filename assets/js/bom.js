@@ -365,15 +365,52 @@ function importQueue(){let q=read(QK);if(!q.length)return;let count=q.length;q.f
     return;
   }
 
-  items = queue.map(x => item(
+items = queue.map(x => {
+  const supplierRef = matchRef(x);
+  const sourceRecord = supplierRef || x;
+
+  const rawPrice =
+    sourceRecord.price ??
+    sourceRecord.unitPrice ??
+    x.price ??
+    x.unitPrice;
+
+  const price = Number(rawPrice);
+  const hasPrice =
+    rawPrice !== null &&
+    rawPrice !== "" &&
+    Number.isFinite(price) &&
+    price > 0;
+
+  const supplier = sourceRecord.supplier || "";
+  const brand = sourceRecord.brand || x.brand || "";
+  const model = sourceRecord.model || x.model || "";
+  const priceDate = sourceRecord.date || "";
+
+  const source = [
+    supplier ? "Supplier: " + supplier : "",
+    brand ? "Brand: " + brand : "",
+    model ? "Model: " + model : "",
+    priceDate ? "Price date: " + priceDate : "",
+    sourceRecord.source || "PV System Build Library"
+  ].filter(Boolean).join(" · ");
+
+  const description = [
+    brand,
+    model,
+    x.description || sourceRecord.notes
+  ].filter(Boolean).join(" · ");
+
+  return item(
     x.name || "Equipment",
-    x.description || "Suggested PV system equipment",
+    description || "Suggested PV system equipment",
     Number(x.quantity) || 1,
     x.unit || "pcs",
     "Suggested build — verify specifications and quantities",
-    Number(x.price) || 0,
-    "PV System Build Library"
-  ));
+    hasPrice ? price : 0,
+    source
+  );
+});
 
   active = {
     id: "suggested-" + Date.now(),
