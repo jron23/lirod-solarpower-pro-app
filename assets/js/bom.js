@@ -759,7 +759,22 @@ const surveyHtml=`
     max-width: 100%;
     height: auto;
   }
+  /* Landscape printing correction */
 
+  table {
+    width: 100% !important;
+    table-layout: fixed;
+  }
+
+  th,
+  td {
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  }
+
+  img {
+    max-width: 100% !important;
+  } 
 }
 
 
