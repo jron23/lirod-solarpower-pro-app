@@ -1002,10 +1002,11 @@ p {
   }
 
   .saved-bom-table tbody tr {
-    display: table-row;
-    page-break-inside: avoid;
-    break-inside: avoid;
-  }
+  display: table-row !important;
+  page-break-inside: avoid !important;
+  break-inside: avoid !important;
+  -webkit-column-break-inside: avoid !important;
+}
 
   .bom-section {
     page-break-inside: auto;
