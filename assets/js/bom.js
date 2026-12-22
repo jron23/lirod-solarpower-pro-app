@@ -1008,10 +1008,12 @@ p {
   -webkit-column-break-inside: avoid !important;
 }
 
-  .bom-section {
-    page-break-inside: auto;
-    break-inside: auto;
-  }
+ .bom-section {
+  page-break-before: always;
+  break-before: page;
+  page-break-inside: auto;
+  break-inside: auto;
+}
 
   .bom-section h3 {
     page-break-after: avoid;
