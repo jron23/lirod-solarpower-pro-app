@@ -1070,7 +1070,40 @@ function printSavedDoc(){
         *{box-sizing:border-box}
         body{font-family:Arial,sans-serif;margin:24px;color:#263b40}
         h1,h2,h3{color:#174b42}
-        table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+ .bom-print-table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:12px;
+  table-layout:fixed;
+}
+
+.bom-print-table th:nth-child(1),
+.bom-print-table td:nth-child(1){width:16%}
+
+.bom-print-table th:nth-child(2),
+.bom-print-table td:nth-child(2){width:30%}
+
+.bom-print-table th:nth-child(3),
+.bom-print-table td:nth-child(3){
+  width:6%;
+  padding-left:3px;
+  padding-right:3px;
+  text-align:center;
+}
+
+.bom-print-table th:nth-child(4),
+.bom-print-table td:nth-child(4){
+  width:8%;
+  padding-left:3px;
+  padding-right:3px;
+  text-align:center;
+}
+
+.bom-print-table th:nth-child(5),
+.bom-print-table td:nth-child(5){width:18%}
+
+.bom-print-table th:nth-child(6),
+.bom-print-table td:nth-child(6){width:22%}
         th,td{border:1px solid #b9c8c3;padding:8px;text-align:left;overflow-wrap:anywhere;vertical-align:top}
         th{background:#edf4ef}
         p{line-height:1.6}
