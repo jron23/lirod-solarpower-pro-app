@@ -951,7 +951,6 @@ table {
 .saved-bom-table td:nth-child(6) {
   width: 18%;
 }
-
 th, td {
   border: 1px solid #b9c8c3;
   padding: 7px;
