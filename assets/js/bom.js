@@ -1088,7 +1088,7 @@ width:17% !important;}
 
 .bom-saved-print-table th:nth-child(2),
 .bom-saved-print-table td:nth-child(2){
-width:26% !important;}
+width:0% !important;}
 
 .bom-saved-print-table th:nth-child(3),
 .bom-saved-print-table td:nth-child(3){
