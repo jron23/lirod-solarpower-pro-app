@@ -769,20 +769,20 @@ const surveyHtml=`
   font-size: 10px;
 }
 
-.bom-print-table {
+.bom-saved-print-table {
   width: 100%;
   table-layout: fixed;
   border-collapse: collapse;
 }
 
-.bom-print-table th:nth-child(1),
-.bom-print-table td:nth-child(1) { width: 8%; }
+.bom-saved-print-table th:nth-child(1),
+.bom-saved-print-table td:nth-child(1) { width: 8%; }
 
-.bom-print-table th:nth-child(2),
-.bom-print-table td:nth-child(2) { width: 38%; }
+.bom-saved-print-table th:nth-child(2),
+.bom-saved-print-table td:nth-child(2) { width: 38%; }
 
-.bom-print-table th:nth-child(3),
-.bom-print-table td:nth-child(3) {
+.bom-saved-print-table th:nth-child(3),
+.bom-saved-print-table td:nth-child(3) {
   width: 4%;
   padding-left: 2px;
   padding-right: 2px;
@@ -790,8 +790,8 @@ const surveyHtml=`
   white-space: nowrap;
 }
 
-.bom-print-table th:nth-child(4),
-.bom-print-table td:nth-child(4) {
+.bom-saved-print-table th:nth-child(4),
+.bom-saved-print-table td:nth-child(4) {
   width: 4%;
   padding-left: 2px;
   padding-right: 2px;
@@ -799,14 +799,14 @@ const surveyHtml=`
   white-space: nowrap;
 }
 
-.bom-print-table th:nth-child(5),
-.bom-print-table td:nth-child(5) { width: 13%; }
+.bom-saved-print-table th:nth-child(5),
+.bom-saved-print-table td:nth-child(5) { width: 13%; }
 
-.bom-print-table th:nth-child(6),
-.bom-print-table td:nth-child(6) { width: 14%; }
+.bom-saved-print-table th:nth-child(6),
+.bom-saved-print-table td:nth-child(6) { width: 14%; }
 
-.bom-print-table th:nth-child(7),
-.bom-print-table td:nth-child(7) { width: 19%; }
+.bom-saved-print-table th:nth-child(7),
+.bom-saved-print-table td:nth-child(7) { width: 19%; }
   thead {
     display: table-header-group;
   }
@@ -885,7 +885,7 @@ const surveyHtml=`
         <b>Location:</b> ${e(active.location||"Not specified")}<br>
         <b>Prepared:</b> ${new Date().toLocaleDateString()}
       </div>
-    ${surveyHtml}<table class="bom-print-table">
+    ${surveyHtml}<table class="bom-saved-print-table">
         <thead>
           <tr>
             <th>Item</th><th>Description</th><th>Qty</th>
