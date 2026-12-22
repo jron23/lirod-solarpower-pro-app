@@ -776,10 +776,12 @@ const surveyHtml=`
 }
 
 .bom-saved-print-table th:nth-child(1),
-.bom-saved-print-table td:nth-child(1) { width: 8%; }
+.bom-saved-print-table td:nth-child(1) { 
+width: 8%; }
 
 .bom-saved-print-table th:nth-child(2),
-.bom-saved-print-table td:nth-child(2) { width: 38%; }
+.bom-saved-print-table td:nth-child(2) { 
+width: 38%; }
 
 .bom-saved-print-table th:nth-child(3),
 .bom-saved-print-table td:nth-child(3) {
@@ -800,13 +802,16 @@ const surveyHtml=`
 }
 
 .bom-saved-print-table th:nth-child(5),
-.bom-saved-print-table td:nth-child(5) { width: 13%; }
+.bom-saved-print-table td:nth-child(5) { 
+width: 13%; }
 
 .bom-saved-print-table th:nth-child(6),
-.bom-saved-print-table td:nth-child(6) { width: 14%; }
+.bom-saved-print-table td:nth-child(6) { 
+width: 14%; }
 
 .bom-saved-print-table th:nth-child(7),
-.bom-saved-print-table td:nth-child(7) { width: 19%; }
+.bom-saved-print-table td:nth-child(7) { 
+width: 19%; }
   thead {
     display: table-header-group;
   }
@@ -1079,15 +1084,15 @@ function printSavedDoc(){
 
 .bom-saved-print-table th:nth-child(1),
 .bom-saved-print-table td:nth-child(1){
-width:17%}
+width:17% !important;}
 
 .bom-saved-print-table th:nth-child(2),
 .bom-saved-print-table td:nth-child(2){
-width:31%}
+width:36% !important;}
 
 .bom-saved-print-table th:nth-child(3),
 .bom-saved-print-table td:nth-child(3){
-  width:8%;
+  width:7% !important;}
   padding-left:3px;
   padding-right:3px;
   text-align:center;
@@ -1095,7 +1100,7 @@ width:31%}
 
 .bom-saved-print-table th:nth-child(4),
 .bom-saved-print-table td:nth-child(4){
-  width:9%;
+  width:7% !important;}
   padding-left:3px;
   padding-right:3px;
   text-align:center;
@@ -1103,11 +1108,11 @@ width:31%}
 
 .bom-saved-print-table th:nth-child(5),
 .bom-saved-print-table td:nth-child(5){
-width:17%}
+width:16% !important;}
 
 .bom-saved-print-table th:nth-child(6),
 .bom-saved-print-table td:nth-child(6){
-width:18%}
+width:17% !important;}
   th,td{border:1px solid #b9c8c3;
   padding:8px;text-align:left;
   overflow-wrap:anywhere;
