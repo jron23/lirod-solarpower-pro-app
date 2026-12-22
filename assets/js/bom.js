@@ -680,6 +680,7 @@
       </p>
 
       <h3>Bill of Materials</h3>
+${rows}
 <table class="bom-print-table">
   <thead>
     <tr>
@@ -691,7 +692,7 @@
       <th>Total</th>
     </tr>
   </thead>
-  <tbody>${rows}</tbody>
+  <tbody></tbody>
 </table>
 
       <h3>Project Cost</h3>
