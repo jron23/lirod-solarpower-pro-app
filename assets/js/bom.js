@@ -680,20 +680,19 @@
       </p>
 
       <h3>Bill of Materials</h3>
-      ${rows}
-      <table class="bom-print-table">
-        <thead>
-          <tr>
-            <th>Item</th>
-            <th>Description</th>
-            <th>Qty</th>
-            <th>Unit</th>
-            <th>Unit price</th>
-            <th>Total</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
+<table class="bom-print-table">
+  <thead>
+    <tr>
+      <th>Item</th>
+      <th>Description</th>
+      <th>Qty</th>
+      <th>Unit</th>
+      <th>Unit price</th>
+      <th>Total</th>
+    </tr>
+  </thead>
+  <tbody>${rows}</tbody>
+</table>
 
       <h3>Project Cost</h3>
       <p>
@@ -791,11 +790,11 @@
       <meta charset="UTF-8" />
       <title>LiRod SolarPower Pro - Bill of Materials</title>
       <style>
-                body{font-family:Arial,sans-serif;color:#263b40;margin:30px}
-                header{display:flex;align-items:center;gap:20px;border-bottom:5px solid #174b42;padding-bottom:20px}
-                header img{width:150px;height:auto;object-fit:contain}
-                h1,h2{color:#174b42}
-                .details{line-height:1.8;margin:20px 0}
+            body{font-family:Arial,sans-serif;color:#263b40;margin:30px}
+            header{display:flex;align-items:center;gap:20px;border-bottom:5px solid #174b42;padding-bottom:20px}
+            header img{width:150px;height:auto;object-fit:contain}
+            h1,h2{color:#174b42}
+           .details{line-height:1.8;margin:20px 0}
          .bom-print-table{
           width:100%;
           border-collapse:collapse;
