@@ -598,13 +598,15 @@ function showSavedBom(record){
     <p><b>Attachment:</b> ${e(s.attachment||"Not recorded")}</p>
     <p><b>Survey notes:</b> ${e(s.notes||"None recorded")}</p>
 
-    <h3>Bill of Materials</h3>
-   <table class="saved-bom-table">
+   <div class="bom-section">
+  <h3>Bill of Materials</h3>
+  <table class="saved-bom-table">
       <thead>
         <tr><th>Item</th><th>Description</th><th>Qty</th><th>Unit</th><th>Unit price</th><th>Total</th></tr>
       </thead>
       <tbody>${rows}</tbody>
     </table>
+    </div>
 
     <h3>Project Cost</h3>
     <p>Equipment: <b>${m(record.materialCost)}</b></p>
@@ -999,6 +1001,24 @@ p {
 .saved-bom-table {
   page-break-inside: auto;
 }
+
+.bom-section {
+  break-inside: auto;
+  page-break-inside: auto;
+}
+
+.bom-section h3 {
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+.saved-bom-table thead {
+  display: table-header-group;
+}
+
+.saved-bom-table tbody tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
 }
       </style>
     </head>
