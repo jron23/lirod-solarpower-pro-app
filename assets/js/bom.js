@@ -878,6 +878,42 @@ function printSavedDoc(){
         body{font-family:Arial,sans-serif;margin:24px;color:#263b40}
         h1,h2,h3{color:#174b42}
         table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+        /* Saved BOM PDF - column widths */
+body > div:last-of-type table:last-of-type {
+  width: 100%;
+  table-layout: fixed;
+}
+
+body > div:last-of-type table:last-of-type th:nth-child(1),
+body > div:last-of-type table:last-of-type td:nth-child(1) {
+  width: 16%;
+}
+
+body > div:last-of-type table:last-of-type th:nth-child(2),
+body > div:last-of-type table:last-of-type td:nth-child(2) {
+  width: 40%;
+  overflow-wrap: anywhere;
+}
+
+body > div:last-of-type table:last-of-type th:nth-child(3),
+body > div:last-of-type table:last-of-type td:nth-child(3) {
+  width: 7%;
+}
+
+body > div:last-of-type table:last-of-type th:nth-child(4),
+body > div:last-of-type table:last-of-type td:nth-child(4) {
+  width: 8%;
+}
+
+body > div:last-of-type table:last-of-type th:nth-child(5),
+body > div:last-of-type table:last-of-type td:nth-child(5) {
+  width: 14%;
+}
+
+body > div:last-of-type table:last-of-type th:nth-child(6),
+body > div:last-of-type table:last-of-type td:nth-child(6) {
+  width: 15%;
+}
         th,td{border:1px solid #b9c8c3;padding:8px;text-align:left;overflow-wrap:anywhere;vertical-align:top}
         th{background:#edf4ef}
         p{line-height:1.6}
