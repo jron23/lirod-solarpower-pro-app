@@ -987,10 +987,18 @@ p {
     padding: 0 !important;
   }
 
-  .saved-bom-table tr {
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
+  .saved-bom-table thead {
+  display: table-header-group;
+}
+
+.saved-bom-table tbody tr {
+  break-inside: avoid !important;
+  page-break-inside: avoid !important;
+}
+
+.saved-bom-table {
+  page-break-inside: auto;
+}
 }
       </style>
     </head>
