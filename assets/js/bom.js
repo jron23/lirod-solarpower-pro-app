@@ -959,6 +959,14 @@ th, td {
   vertical-align: top;
   overflow-wrap: anywhere;
 }
+.saved-bom-table tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.saved-bom-table thead {
+  display: table-header-group;
+}
 
 th {
   background: #edf4ef;
