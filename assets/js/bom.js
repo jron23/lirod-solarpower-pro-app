@@ -599,7 +599,7 @@ function showSavedBom(record){
     <p><b>Survey notes:</b> ${e(s.notes||"None recorded")}</p>
 
     <h3>Bill of Materials</h3>
-    <table>
+   <table class="saved-bom-table">
       <thead>
         <tr><th>Item</th><th>Description</th><th>Qty</th><th>Unit</th><th>Unit price</th><th>Total</th></tr>
       </thead>
@@ -874,61 +874,126 @@ function printSavedDoc(){
       <meta name="viewport" content="width=device-width, initial-scale=1">
       <title>LiRod Saved BOM</title>
       <style>
-        *{box-sizing:border-box}
-        body{font-family:Arial,sans-serif;margin:24px;color:#263b40}
-        h1,h2,h3{color:#174b42}
-        table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
-        /* Saved BOM PDF - column widths */
-body > div:last-of-type table:last-of-type {
+        * { box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  color: #263b40;
+  margin: 30px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  border-bottom: 5px solid #174b42;
+  padding-bottom: 20px;
+  margin-bottom: 20px;
+}
+
+header img {
+  width: 150px;
+  height: auto;
+  object-fit: contain;
+}
+
+h1, h2, h3 {
+  color: #174b42;
+}
+
+.details {
+  line-height: 1.8;
+  margin: 20px 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.saved-bom-table {
   width: 100%;
   table-layout: fixed;
+  border-collapse: collapse;
 }
 
-body > div:last-of-type table:last-of-type th:nth-child(1),
-body > div:last-of-type table:last-of-type td:nth-child(1) {
-  width: 16%;
-}
-
-body > div:last-of-type table:last-of-type th:nth-child(2),
-body > div:last-of-type table:last-of-type td:nth-child(2) {
-  width: 40%;
-  overflow-wrap: anywhere;
-}
-
-body > div:last-of-type table:last-of-type th:nth-child(3),
-body > div:last-of-type table:last-of-type td:nth-child(3) {
-  width: 7%;
-}
-
-body > div:last-of-type table:last-of-type th:nth-child(4),
-body > div:last-of-type table:last-of-type td:nth-child(4) {
+.saved-bom-table th:nth-child(1),
+.saved-bom-table td:nth-child(1) {
   width: 8%;
 }
 
-body > div:last-of-type table:last-of-type th:nth-child(5),
-body > div:last-of-type table:last-of-type td:nth-child(5) {
-  width: 14%;
+.saved-bom-table th:nth-child(2),
+.saved-bom-table td:nth-child(2) {
+  width: 42%;
+  overflow-wrap: anywhere;
 }
 
-body > div:last-of-type table:last-of-type th:nth-child(6),
-body > div:last-of-type table:last-of-type td:nth-child(6) {
-  width: 15%;
+.saved-bom-table th:nth-child(3),
+.saved-bom-table td:nth-child(3) {
+  width: 8%;
+  text-align: center;
 }
-        th,td{border:1px solid #b9c8c3;padding:8px;text-align:left;overflow-wrap:anywhere;vertical-align:top}
-        th{background:#edf4ef}
-        p{line-height:1.6}
-        @page{size:auto;margin:12mm}
-        @media print{body{margin:0}}
+
+.saved-bom-table th:nth-child(4),
+.saved-bom-table td:nth-child(4) {
+  width: 9%;
+  text-align: center;
+}
+
+.saved-bom-table th:nth-child(5),
+.saved-bom-table td:nth-child(5) {
+  width: 16%;
+}
+
+.saved-bom-table th:nth-child(6),
+.saved-bom-table td:nth-child(6) {
+  width: 17%;
+}
+
+th, td {
+  border: 1px solid #b9c8c3;
+  padding: 7px;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+th {
+  background: #edf4ef;
+}
+
+p {
+  line-height: 1.6;
+}
+
+@page {
+  size: auto;
+  margin: 12mm;
+}
+
+@media print {
+  body {
+    margin: 12mm;
+  }
+}
+        
       </style>
     </head>
     <body>
-      <div style="display:flex;align-items:center;gap:15px;margin-bottom:25px">
+      <header>
   <img src="https://jron23.github.io/lirod-solarpower-pro-app/lirod-logo.png"
-       alt="LiRod SolarPower Pro"
-       style="width:90px;height:90px;object-fit:contain">
-  <h1>LiRod SolarPower Pro</h1>
-</div>
-<div style="padding:10px;margin:12px 0;border:1px solid #ccc"><strong>Pricing status:</strong> ${e(savedRecordToPrint.pricingAudit?.status||"Saved legacy BOM — review pricing")}</div>
+       alt="LiRod Solar Power logo">
+  <div>
+    <h1>LiRod SolarPower Pro</h1>
+    <p>LiRod Solar Power · Solar PV Installation Services</p>
+    <b>POWER YOUR HOME. SAVE MORE. GO SOLAR!</b>
+  </div>
+</header>
+<div style="padding:10px;margin:12px 0;border:1px solid #ccc">
+<strong>Pricing status:</strong> 
+${e(savedRecordToPrint.pricingAudit?.status||"Saved legacy BOM — review pricing")}</div>
       ${content}
     </body>
     </html>
