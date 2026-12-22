@@ -1017,8 +1017,10 @@ p {
 }
 
 .saved-bom-table tbody tr {
-  break-inside: avoid;
-  page-break-inside: avoid;
+  display: table-row;
+  break-inside: avoid !important;
+  page-break-inside: avoid !important;
+  -webkit-column-break-inside: avoid;
 }
       </style>
     </head>
