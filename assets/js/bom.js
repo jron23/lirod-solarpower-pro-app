@@ -921,35 +921,35 @@ table {
 
 .saved-bom-table th:nth-child(1),
 .saved-bom-table td:nth-child(1) {
-  width: 8%;
+  width: 15%;
 }
 
 .saved-bom-table th:nth-child(2),
 .saved-bom-table td:nth-child(2) {
-  width: 42%;
+  width: 35%;
   overflow-wrap: anywhere;
 }
 
 .saved-bom-table th:nth-child(3),
 .saved-bom-table td:nth-child(3) {
-  width: 8%;
+  width: 7%;
   text-align: center;
 }
 
 .saved-bom-table th:nth-child(4),
 .saved-bom-table td:nth-child(4) {
-  width: 9%;
+  width: 8%;
   text-align: center;
 }
 
 .saved-bom-table th:nth-child(5),
 .saved-bom-table td:nth-child(5) {
-  width: 16%;
+  width: 17%;
 }
 
 .saved-bom-table th:nth-child(6),
 .saved-bom-table td:nth-child(6) {
-  width: 17%;
+  width: 18%;
 }
 
 th, td {
@@ -977,16 +977,22 @@ p {
 }
 
 @page {
-  size: auto;
-  margin: 12mm;
+  size: A4 landscape;
+  margin: 8mm;
 }
 
 @media print {
+  html,
   body {
-    margin: 12mm;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .saved-bom-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }
-        
       </style>
     </head>
     <body>
