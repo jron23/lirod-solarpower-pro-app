@@ -982,6 +982,7 @@ p {
   margin: 8mm;
 }
 
+
 @media print {
   html,
   body {
@@ -989,39 +990,38 @@ p {
     padding: 0 !important;
   }
 
+  .saved-bom-table {
+    width: 100%;
+    table-layout: fixed;
+    page-break-inside: auto;
+    break-inside: auto;
+  }
+
   .saved-bom-table thead {
-  display: table-header-group;
-}
+    display: table-header-group;
+  }
 
-.saved-bom-table tbody tr {
-  break-inside: avoid !important;
-  page-break-inside: avoid !important;
-}
+  .saved-bom-table tbody tr {
+    display: table-row;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
 
-.saved-bom-table {
-  page-break-inside: auto;
-}
+  .bom-section {
+    page-break-inside: auto;
+    break-inside: auto;
+  }
 
-.bom-section {
-  break-inside: auto;
-  page-break-inside: auto;
-}
+  .bom-section h3 {
+    page-break-after: avoid;
+    break-after: avoid;
+  }
 
-.bom-section h3 {
-  break-after: avoid;
-  page-break-after: avoid;
-}
+  .saved-bom-table th,
+  .saved-bom-table td {
+    overflow-wrap: anywhere;
+  }
 
-.saved-bom-table thead {
-  display: table-header-group;
-}
-
-.saved-bom-table tbody tr {
-  display: table-row;
-  break-inside: avoid !important;
-  page-break-inside: avoid !important;
-  -webkit-column-break-inside: avoid;
-}
       </style>
     </head>
     <body>
