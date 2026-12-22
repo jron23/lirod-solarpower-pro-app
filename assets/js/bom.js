@@ -599,7 +599,7 @@ function showSavedBom(record){
     <p><b>Survey notes:</b> ${e(s.notes||"None recorded")}</p>
 
     <h3>Bill of Materials</h3>
-    <table>
+    <table class="bom-print-table">
       <thead>
         <tr><th>Item</th><th>Description</th><th>Qty</th><th>Unit</th><th>Unit price</th><th>Total</th></tr>
       </thead>
@@ -680,7 +680,46 @@ const surveyHtml=`
         header img{width:150px;height:auto;object-fit:contain}
         h1,h2{color:#174b42}
         .details{line-height:1.8;margin:20px 0}
-        table{width:100%;border-collapse:collapse;font-size:11px}
+ .bom-print-table{
+  width:100%;
+  border-collapse:collapse;
+  table-layout:fixed;
+  font-size:11px;
+}
+
+.bom-print-table th,
+.bom-print-table td{
+  overflow-wrap:anywhere;
+  padding:5px 4px;
+}
+
+.bom-print-table th:nth-child(1),
+.bom-print-table td:nth-child(1){width:16%}
+
+.bom-print-table th:nth-child(2),
+.bom-print-table td:nth-child(2){width:30%}
+
+.bom-print-table th:nth-child(3),
+.bom-print-table td:nth-child(3){
+  width:6%;
+  text-align:center;
+  padding-left:2px;
+  padding-right:2px;
+}
+
+.bom-print-table th:nth-child(4),
+.bom-print-table td:nth-child(4){
+  width:8%;
+  text-align:center;
+  padding-left:2px;
+  padding-right:2px;
+}
+
+.bom-print-table th:nth-child(5),
+.bom-print-table td:nth-child(5){width:18%}
+
+.bom-print-table th:nth-child(6),
+.bom-print-table td:nth-child(6){width:22%}
         th,td{border:1px solid #b9c8c3;padding:7px;text-align:left}
         th{background:#edf4ef}
         .totals{margin-top:20px;line-height:2}
