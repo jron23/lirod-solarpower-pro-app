@@ -679,7 +679,8 @@
         ${e(s.notes||"None recorded")}
       </p>
 
-      <h3>Bill of Materials</h3>
+      
+<h3>Bill of Materials</h3>
 ${rows}
 <table class="bom-print-table">
   <thead>
@@ -694,6 +695,7 @@ ${rows}
   </thead>
   <tbody></tbody>
 </table>
+
 
       <h3>Project Cost</h3>
       <p>
