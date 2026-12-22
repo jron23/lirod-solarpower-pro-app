@@ -239,7 +239,16 @@ function loadDesign(){designs=read(DK);active=designs.find(d=>String(d.id)===$("
 // REPLACE the existing matchRef() and addRef() functions in assets/js/bom.js
 // with these versions. This fixes Solar Panels catalog matching without
 // changing the saved PV panel quantity.
+function parseCatalogPrice(value){
+  if(value === null || value === undefined || value === "") {
+    return NaN;
+  }
 
+  const cleaned = String(value).replace(/[^0-9.-]/g, "");
+  const price = Number(cleaned);
+
+  return Number.isFinite(price) && price > 0 ? price : NaN;
+}
 function matchRef(x){
   const key = String(x.name || x.item || "")
     .trim().toLowerCase();
@@ -281,7 +290,7 @@ function matchRef(x){
        category.includes("solar panel")) &&
       savedCategory.includes("solar panel");
 
-    const price = Number(c.price ?? c.unitPrice ?? 0);
+    const price = parseCatalogPrice(c.price ?? c.unitPrice);
 
     return (sameName || sameSolarPanelCategory) &&
       Number.isFinite(price) && price > 0;
@@ -304,7 +313,7 @@ function addRef(x){
   const savedRef = matchRef(x);
   const sourceRecord = savedRef || x;
   const rawPrice = sourceRecord.price ?? sourceRecord.unitPrice;
-  const price = Number(rawPrice);
+  const price = parseCatalogPrice(rawPrice);
   const hasPrice = rawPrice !== null && rawPrice !== "" &&
     Number.isFinite(price) && price > 0;
 
@@ -375,7 +384,7 @@ items = queue.map(x => {
     x.price ??
     x.unitPrice;
 
-  const price = Number(rawPrice);
+  const price = parseCatalogPrice(rawPrice);
   const hasPrice =
     rawPrice !== null &&
     rawPrice !== "" &&
