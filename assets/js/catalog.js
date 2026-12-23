@@ -160,13 +160,38 @@ const catalog = [
       </form>
     </div>
 
-    <div class="section-title">
-      <div>
-        <h2>Saved supplier references</h2>
-        <p class="muted">Stored locally on this device.</p>
-      </div>
-    </div>
-    <div id="savedCatalog" class="records"></div>
+   <div class="section-title">
+  <div>
+    <h2>Saved supplier references</h2>
+    <p class="muted">Search and manage your Philippine suppliers.</p>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="fields">
+    <label>Search supplier or equipment
+      <input id="savedSupplierSearch" type="search"
+        placeholder="Name, brand, model, supplier or location">
+    </label>
+
+    <label>Equipment category
+      <select id="savedSupplierCategory">
+        <option value="">All categories</option>
+      </select>
+    </label>
+
+    <label>Price status
+      <select id="savedSupplierStatus">
+        <option value="">All price statuses</option>
+        <option value="published">PUBLISHED PRICE</option>
+        <option value="quotation_required">QUOTATION REQUIRED</option>
+        <option value="not_verified">NOT VERIFIED</option>
+      </select>
+    </label>
+  </div>
+</div>
+
+<div id="savedCatalog" class="records"></div>
   `;
 
   const $ = id => document.getElementById(id);
@@ -258,52 +283,88 @@ $("catalogResults").addEventListener("click", event => {
     alert("Unable to save equipment.");
   }
 });
-  function renderSaved() {
-    $("savedCatalog").innerHTML = saved.length
-      ? saved.map((item, index) => `
-        <article class="project-row">
-          <div>
-            <strong>${escapeHTML(item.name)}</strong>
-            <p>${escapeHTML(item.category)}</p>
-            <small>Brand: ${escapeHTML(item.brand || "Not entered")}</small>
-            <br>
-            <small>Model: ${escapeHTML(item.model || "Not entered")}</small>
-            <br>
-            <small>Supplier: ${escapeHTML(item.supplier || "Not entered")}</small>
-<br>
-<small>Location: ${escapeHTML(item.location || "Not entered")}</small>
-<br>
-<small>Contact: ${escapeHTML(item.contact || "Not entered")}</small>
-<br>
-<small>Price status: ${escapeHTML(
-  item.priceStatus === "published"
-    ? "PUBLISHED PRICE"
-    : item.priceStatus === "quotation_required"
-      ? "QUOTATION REQUIRED"
-      : "NOT VERIFIED"
-)}</small>
-            <p>
-              ${item.price === null
-                ? "Price not entered"
-                : "₱" + Number(item.price).toLocaleString("en-PH")}
-            </p>
-            <small>
-              Price date: ${escapeHTML(item.date || "Not entered")}
-            </small>
-            ${item.source ? `
-              <p><a href="${escapeHTML(item.source)}"
-                target="_blank" rel="noopener">Open source</a></p>
-            ` : ""}
-            <p>${escapeHTML(item.notes || "")}</p>
-          </div>
-          <button class="delete" data-remove="${index}">
-            Delete
-          </button>
-        </article>
-      `).join("")
-      : '<p class="empty">No supplier references saved yet.</p>';
+ function renderSaved() {
+  const query = $("savedSupplierSearch").value
+    .toLowerCase().trim();
 
-    document.querySelectorAll("[data-remove]").forEach(button => {
+  const category = $("savedSupplierCategory").value;
+  const status = $("savedSupplierStatus").value;
+
+  const categories = [...new Set(
+    saved.map(item => item.category).filter(Boolean)
+  )].sort();
+
+  const categorySelect = $("savedSupplierCategory");
+  const previousCategory = categorySelect.value;
+
+  categorySelect.innerHTML =
+    '<option value="">All categories</option>' +
+    categories.map(value =>
+      `<option value="${escapeHTML(value)}">${escapeHTML(value)}</option>`
+    ).join("");
+
+  categorySelect.value = categories.includes(previousCategory)
+    ? previousCategory : "";
+
+  const filtered = saved
+    .map((item, index) => ({item, index}))
+    .filter(({item}) => {
+      const searchable = [
+        item.name, item.brand, item.model,
+        item.supplier, item.location, item.contact,
+        item.category, item.notes
+      ].join(" ").toLowerCase();
+
+      const itemStatus = item.priceStatus || "not_verified";
+
+      return searchable.includes(query) &&
+        (!category || item.category === category) &&
+        (!status || itemStatus === status);
+    });
+
+  $("savedCatalog").innerHTML = filtered.length
+    ? filtered.map(({item, index}) => `
+      <article class="project-row">
+        <div>
+          <strong>${escapeHTML(item.name)}</strong>
+          <p>${escapeHTML(item.category)}</p>
+          <small>Brand: ${escapeHTML(item.brand || "Not entered")}</small>
+          <br>
+          <small>Model: ${escapeHTML(item.model || "Not entered")}</small>
+          <br>
+          <small>Supplier: ${escapeHTML(item.supplier || "Not entered")}</small>
+          <br>
+          <small>Location: ${escapeHTML(item.location || "Not entered")}</small>
+          <br>
+          <small>Contact: ${escapeHTML(item.contact || "Not entered")}</small>
+          <br>
+          <small>Price status: ${escapeHTML(
+            item.priceStatus === "published"
+              ? "PUBLISHED PRICE"
+              : item.priceStatus === "quotation_required"
+                ? "QUOTATION REQUIRED"
+                : "NOT VERIFIED"
+          )}</small>
+          <p>${item.price === null || item.price === undefined
+            ? "Price not entered"
+            : "₱" + Number(item.price).toLocaleString("en-PH")
+          }</p>
+          <small>Price date: ${escapeHTML(item.date || "Not entered")}</small>
+          ${item.source ? `
+            <p><a href="${escapeHTML(item.source)}"
+              target="_blank" rel="noopener">Open source</a></p>
+          ` : ""}
+          <p>${escapeHTML(item.notes || "")}</p>
+        </div>
+        <button class="delete" data-remove="${index}">
+          Delete
+        </button>
+      </article>
+    `).join("")
+    : '<p class="empty">No matching supplier references found.</p>';
+
+  $("savedCatalog").querySelectorAll("[data-remove]")
+    .forEach(button => {
       button.addEventListener("click", () => {
         if (!confirm("Delete this supplier reference?")) return;
 
@@ -312,11 +373,14 @@ $("catalogResults").addEventListener("click", event => {
         renderSaved();
       });
     });
-  }
+}
 
   $("catalogSearch").addEventListener("input", renderCatalog);
   $("catalogCategory").addEventListener("change", renderCatalog);
 
+$("savedSupplierSearch").addEventListener("input", renderSaved);
+$("savedSupplierCategory").addEventListener("change", renderSaved);
+$("savedSupplierStatus").addEventListener("change", renderSaved);  
   $("catalogForm").addEventListener("submit", event => {
     event.preventDefault();
 
