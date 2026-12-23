@@ -111,8 +111,28 @@ const catalog = [
         </label>
 
         <label>Supplier
-          <input id="catalogSupplier" placeholder="Supplier name">
-        </label>
+  <input id="catalogSupplier" placeholder="Supplier name">
+</label>
+
+<div class="fields">
+  <label>Supplier location
+    <input id="catalogLocation"
+      placeholder="e.g. Batangas, Cavite, Metro Manila">
+  </label>
+
+  <label>Contact details
+    <input id="catalogContact"
+      placeholder="Phone, email or Facebook page">
+  </label>
+</div>
+
+<label>Supplier price status
+  <select id="catalogPriceStatus">
+    <option value="not_verified">NOT VERIFIED</option>
+    <option value="published">PUBLISHED PRICE</option>
+    <option value="quotation_required">QUOTATION REQUIRED</option>
+  </select>
+</label>
 
         <div class="fields">
           <label>Verified unit price (₱)
@@ -250,6 +270,18 @@ $("catalogResults").addEventListener("click", event => {
             <small>Model: ${escapeHTML(item.model || "Not entered")}</small>
             <br>
             <small>Supplier: ${escapeHTML(item.supplier || "Not entered")}</small>
+<br>
+<small>Location: ${escapeHTML(item.location || "Not entered")}</small>
+<br>
+<small>Contact: ${escapeHTML(item.contact || "Not entered")}</small>
+<br>
+<small>Price status: ${escapeHTML(
+  item.priceStatus === "published"
+    ? "PUBLISHED PRICE"
+    : item.priceStatus === "quotation_required"
+      ? "QUOTATION REQUIRED"
+      : "NOT VERIFIED"
+)}</small>
             <p>
               ${item.price === null
                 ? "Price not entered"
@@ -310,7 +342,10 @@ $("catalogResults").addEventListener("click", event => {
       model: $("catalogModel").value.trim(),
       category: $("catalogNewCategory").value.trim(),
       supplier: $("catalogSupplier").value.trim(),
-      price: rawPrice === "" ? null : Number(rawPrice),
+location: $("catalogLocation").value.trim(),
+contact: $("catalogContact").value.trim(),
+priceStatus: $("catalogPriceStatus").value,
+price: rawPrice === "" ? null : Number(rawPrice),
       date: $("catalogDate").value,
       source,
       notes: $("catalogNotes").value.trim()
