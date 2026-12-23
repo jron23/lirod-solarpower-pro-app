@@ -292,6 +292,7 @@ $("catalogResults").addEventListener("click", event => {
     alert("Unable to save equipment.");
   }
 });
+
 function renderSupplierDirectory() {
   const container = $("supplierDirectory");
   if (!container) return;
@@ -307,20 +308,68 @@ function renderSupplierDirectory() {
   const names = Object.keys(groups).sort();
 
   container.innerHTML = names.length
-    ? names.map(name => `
-        <article class="project-row">
-          <strong>${escapeHTML(name)}</strong>
-          <p>${groups[name].length} equipment reference(s)</p>
-          ${groups[name].map(item => `
+    ? names.map(name => {
+        const items = groups[name];
+        const first = items[0];
+
+        return `
+          <article class="project-row">
+            <strong>${escapeHTML(name)}</strong>
+            <p>${items.length} equipment reference(s)</p>
+
             <small>
-              ${escapeHTML(item.name || "Unnamed equipment")}
-              — ${escapeHTML(item.category || "Uncategorized")}
+              Location: ${escapeHTML(first.location || "Not entered")}
             </small>
-          `).join("<br>")}
-        </article>
-      `).join("")
+            <br>
+            <small>
+              Contact: ${escapeHTML(first.contact || "Not entered")}
+            </small>
+
+            ${items.map(item => {
+              const status =
+                item.priceStatus === "published"
+                  ? "PUBLISHED PRICE"
+                  : item.priceStatus === "quotation_required"
+                    ? "QUOTATION REQUIRED"
+                    : "NOT VERIFIED";
+
+              return `
+                <div class="supplier-reference">
+                  <p>
+                    <strong>${escapeHTML(item.name || "Unnamed equipment")}</strong>
+                    <br>
+                    <small>${escapeHTML(item.category || "Uncategorized")}</small>
+                  </p>
+
+                  <small>Brand: ${escapeHTML(item.brand || "Not entered")}</small>
+                  <br>
+                  <small>Model: ${escapeHTML(item.model || "Not entered")}</small>
+                  <br>
+                  <small>Price status: ${status}</small>
+
+                  <p>
+                    ${item.price !== null &&
+                      item.price !== undefined &&
+                      Number.isFinite(Number(item.price))
+                      ? "₱" + Number(item.price).toLocaleString("en-PH")
+                      : "Price not entered"}
+                  </p>
+
+                  ${item.source ? `
+                    <a href="${escapeHTML(item.source)}"
+                       target="_blank" rel="noopener">
+                      Open supplier source
+                    </a>
+                  ` : ""}
+                </div>
+              `;
+            }).join("")}
+          </article>
+        `;
+      }).join("")
     : '<p class="empty">No supplier records yet.</p>';
 }
+
   function renderSaved() {
   const query = $("savedSupplierSearch").value
     .toLowerCase().trim();
