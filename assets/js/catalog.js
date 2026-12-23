@@ -191,6 +191,15 @@ const catalog = [
   </div>
 </div>
 
+<div class="section-title">
+  <div>
+    <h2>Supplier Directory</h2>
+    <p class="muted">Suppliers grouped by company, with their saved equipment references.</p>
+  </div>
+</div>
+
+<div id="supplierDirectory" class="records"></div>
+
 <div id="savedCatalog" class="records"></div>
   `;
 
@@ -283,7 +292,36 @@ $("catalogResults").addEventListener("click", event => {
     alert("Unable to save equipment.");
   }
 });
- function renderSaved() {
+function renderSupplierDirectory() {
+  const container = $("supplierDirectory");
+  if (!container) return;
+
+  const groups = {};
+
+  saved.forEach(item => {
+    const name = (item.supplier || "Supplier not entered").trim();
+    if (!groups[name]) groups[name] = [];
+    groups[name].push(item);
+  });
+
+  const names = Object.keys(groups).sort();
+
+  container.innerHTML = names.length
+    ? names.map(name => `
+        <article class="project-row">
+          <strong>${escapeHTML(name)}</strong>
+          <p>${groups[name].length} equipment reference(s)</p>
+          ${groups[name].map(item => `
+            <small>
+              ${escapeHTML(item.name || "Unnamed equipment")}
+              — ${escapeHTML(item.category || "Uncategorized")}
+            </small>
+          `).join("<br>")}
+        </article>
+      `).join("")
+    : '<p class="empty">No supplier records yet.</p>';
+}
+  function renderSaved() {
   const query = $("savedSupplierSearch").value
     .toLowerCase().trim();
 
@@ -373,6 +411,7 @@ $("catalogResults").addEventListener("click", event => {
         renderSaved();
       });
     });
+        renderSupplierDirectory();
 }
 
   $("catalogSearch").addEventListener("input", renderCatalog);
