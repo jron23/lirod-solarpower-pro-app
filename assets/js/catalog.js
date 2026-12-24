@@ -26,7 +26,7 @@ const catalog = [
   {category:"Grounding",name:"Grounding Cable",description:"Protective earthing conductor. Verify required conductor size.",unit:"meter"},
   {category:"Grounding",name:"Grounding Accessories",description:"Ground rods, lugs, clamps and bonding accessories.",unit:"lot"},
   {category:"PV Connectors",name:"MC4-Compatible PV Connector",description:"PV DC connector. Verify manufacturer compatibility and ratings.",unit:"pair"},
-  {category:"Conduits",name:"Electrical Conduit and Fittings",description:"Conduit, bends, connectors and fittings for cable protection.",unit:"lot"}
+  {category:"Conduits",name:"Electrical Conduit and Fittings",description:"Conduit, bends, connectors and fittings for cable protection.",unit:"lot"},
 
   {category:"Hybrid Inverters",name:"3kW–5kW Single-Phase Hybrid Inverter",description:"Low-voltage or high-voltage battery hybrid inverter. Verify exact model, battery compatibility, MPPT limits, EPS output and Philippine grid compliance.",unit:"unit"},
   {category:"Hybrid Inverters",name:"8kW–12kW Hybrid Inverter",description:"Single-phase or three-phase hybrid inverter. Verify phase configuration, battery voltage, maximum PV input and backup output.",unit:"unit"},
