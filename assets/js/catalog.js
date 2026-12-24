@@ -346,6 +346,16 @@ function renderSupplierDirectory() {
                   <small>Model: ${escapeHTML(item.model || "Not entered")}</small>
                   <br>
                   <small>Price status: ${status}</small>
+                  <br>
+<small>Supplier: ${escapeHTML(item.supplier || "Not entered")}</small>
+<br>
+<small>Location: ${escapeHTML(item.location || "Not entered")}</small>
+<br>
+<small>Contact: ${escapeHTML(item.contact || "Not entered")}</small>
+<br>
+<small>Price date: ${escapeHTML(item.date || "Not entered")}</small>
+<br>
+<small>Specifications: ${escapeHTML(item.notes || "Not entered")}</small>
 
                   <p>
                     ${item.price !== null &&
