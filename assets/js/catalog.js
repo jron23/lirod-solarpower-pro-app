@@ -27,6 +27,47 @@ const catalog = [
   {category:"Grounding",name:"Grounding Accessories",description:"Ground rods, lugs, clamps and bonding accessories.",unit:"lot"},
   {category:"PV Connectors",name:"MC4-Compatible PV Connector",description:"PV DC connector. Verify manufacturer compatibility and ratings.",unit:"pair"},
   {category:"Conduits",name:"Electrical Conduit and Fittings",description:"Conduit, bends, connectors and fittings for cable protection.",unit:"lot"}
+
+  {category:"Hybrid Inverters",name:"3kW–5kW Single-Phase Hybrid Inverter",description:"Low-voltage or high-voltage battery hybrid inverter. Verify exact model, battery compatibility, MPPT limits, EPS output and Philippine grid compliance.",unit:"unit"},
+  {category:"Hybrid Inverters",name:"8kW–12kW Hybrid Inverter",description:"Single-phase or three-phase hybrid inverter. Verify phase configuration, battery voltage, maximum PV input and backup output.",unit:"unit"},
+  {category:"Hybrid Inverters",name:"15kW–20kW Hybrid Inverter",description:"Commercial or residential hybrid inverter. Verify grid connection, battery compatibility, protection and certification.",unit:"unit"},
+  {category:"Hybrid Inverters",name:"25kW–50kW Hybrid Inverter",description:"Large hybrid inverter. Verify three-phase requirements, parallel operation, battery configuration and utility interconnection.",unit:"unit"},
+
+  {category:"Grid Inverters",name:"3kW–10kW On-Grid Inverter",description:"Grid-tie inverter. Verify MPPT range, grid protection, anti-islanding and utility requirements.",unit:"unit"},
+  {category:"Grid Inverters",name:"12kW–20kW On-Grid Inverter",description:"Commercial grid-tie inverter. Verify phase configuration, string design and grid compliance.",unit:"unit"},
+  {category:"Grid Inverters",name:"25kW–50kW On-Grid Inverter",description:"Large commercial grid-tie inverter. Verify string inputs, protection coordination and utility approval.",unit:"unit"},
+
+  {category:"Off-Grid Inverters",name:"3kW–5kW Off-Grid Inverter",description:"Standalone inverter. Verify battery voltage, surge capacity, PV input and generator compatibility.",unit:"unit"},
+  {category:"Off-Grid Inverters",name:"6kW–12kW Off-Grid Inverter",description:"Standalone or parallel-capable inverter. Verify battery configuration and maximum charging current.",unit:"unit"},
+  {category:"Off-Grid Inverters",name:"15kW–50kW Off-Grid Inverter",description:"Large off-grid system inverter. Verify three-phase output, parallel operation and battery bank requirements.",unit:"unit"},
+
+  {category:"Battery Storage",name:"51.2V 100Ah LiFePO4 Battery",description:"Nominal 5.12kWh battery. Verify BMS current, communication protocol, warranty and inverter compatibility.",unit:"unit"},
+  {category:"Battery Storage",name:"51.2V 200Ah LiFePO4 Battery",description:"Nominal 10.24kWh battery. Verify usable capacity, BMS limits and parallel connection requirements.",unit:"unit"},
+  {category:"Battery Storage",name:"51.2V 300Ah LiFePO4 Battery",description:"Nominal 15.36kWh battery. Verify usable capacity, continuous discharge current and BMS protection.",unit:"unit"},
+  {category:"Battery Storage",name:"51.2V Battery Rack and Cabinet",description:"Battery enclosure or rack. Verify dimensions, ventilation, protection and manufacturer installation requirements.",unit:"unit"},
+
+  {category:"DC Protection",name:"PV DC Fuse and Fuse Holder",description:"PV-rated fuse and holder. Verify DC voltage, current rating, interrupting capacity and coordination with module strings.",unit:"set"},
+  {category:"DC Protection",name:"PV DC Isolator",description:"DC load-break isolator. Verify PV voltage, current, poles and utilization category.",unit:"pcs"},
+  {category:"DC Protection",name:"PV DC SPD Type 2",description:"PV surge protection device. Verify Ucpv, protection level, system voltage and grounding arrangement.",unit:"pcs"},
+  {category:"AC Protection",name:"AC Main Circuit Breaker",description:"AC breaker for inverter output or main distribution. Verify poles, current, breaking capacity and cable coordination.",unit:"pcs"},
+  {category:"AC Protection",name:"AC Isolator Switch",description:"AC isolation switch. Verify voltage, current, poles and enclosure rating.",unit:"pcs"},
+  {category:"AC Protection",name:"AC SPD Type 2",description:"AC surge protection device. Verify system voltage, poles, protection level and earthing arrangement.",unit:"pcs"},
+
+  {category:"PV Cables",name:"PV DC Cable 4mm²",description:"Solar DC cable. Verify conductor material, insulation, temperature rating and applicable PV cable standard.",unit:"meter"},
+  {category:"PV Cables",name:"PV DC Cable 6mm²",description:"Solar DC cable. Confirm ampacity and voltage drop against the actual installation design.",unit:"meter"},
+  {category:"PV Cables",name:"PV DC Cable 10mm²",description:"Solar DC cable. Confirm current capacity, route length and voltage drop.",unit:"meter"},
+  {category:"PV Connectors",name:"MC4-Compatible Connector Pair",description:"PV connector pair. Use compatible connectors from the same manufacturer and verify voltage and current ratings.",unit:"pair"},
+
+  {category:"Grounding",name:"Copper Ground Rod",description:"Grounding electrode. Verify dimensions, material, soil conditions and local electrical requirements.",unit:"pcs"},
+  {category:"Grounding",name:"Grounding Lug and Bonding Clamp",description:"Grounding and bonding accessories. Verify conductor size, material compatibility and corrosion resistance.",unit:"set"},
+
+  {category:"Mounting Systems",name:"Solar Panel Mounting Rail",description:"Aluminum mounting rail. Verify roof type, span, wind loading and structural design.",unit:"length"},
+  {category:"Mounting Systems",name:"Mid Clamp and End Clamp Set",description:"PV module mounting clamps. Verify module frame thickness and rail compatibility.",unit:"set"},
+  {category:"Mounting Systems",name:"Roof Hook and L-Foot Set",description:"Roof mounting hardware. Verify roof material, structural attachment and waterproofing details.",unit:"set"},
+
+  {category:"ATS and Transfer Equipment",name:"Automatic Transfer Switch (ATS)",description:"Automatic source transfer equipment. Verify poles, rated current, voltage, source arrangement and inverter compatibility.",unit:"unit"},
+  {category:"Net Metering Equipment",name:"Bi-Directional Energy Meter",description:"Metering equipment for approved net-metering installations. Confirm utility specifications and approval requirements.",unit:"unit"}
+
 ];
 
   const view = document.getElementById("view-catalog");
