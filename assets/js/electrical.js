@@ -110,43 +110,59 @@
         text-anchor="middle" font-size="11" fill="#ffffff">${label}</text>
     `;
 
+    
     let svg = `
       <svg xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 760 500" width="100%"
-preserveAspectRatio="xMidYMid meet"
-style="display:block;width:100%;max-width:100%;height:auto;min-width:0;background:#102d3a;border-radius:12px">
-        <text x="380" y="28" text-anchor="middle"
-          fill="white" font-size="18" font-weight="bold">
-          LIROD SOLAR POWER · ${type.toUpperCase()} PV SYSTEM
+        viewBox="0 0 360 790"
+        width="100%"
+        preserveAspectRatio="xMidYMid meet"
+        style="display:block;width:100%;max-width:100%;height:auto;background:#102d3a;border-radius:12px">
+
+        <text x="180" y="30" text-anchor="middle"
+          fill="white" font-size="16" font-weight="bold">
+          LIROD SOLAR POWER
         </text>
-        ${box(260,55,240,65,"PV ARRAY",pv.toFixed(2)+" kWp")}
-        ${box(260,180,240,65,"INVERTER",inv.toFixed(2)+" kW")}
-        ${box(260,385,240,65,"LOAD / DISTRIBUTION","AC loads")}
-        ${line(380,120,380,180,"DC")}
-        ${line(380,245,380,385,"AC")}
-        ${box(20,180,180,65,"DC PROTECTION","Rating to be designed")}
-        ${line(200,212,260,212,"DC")}
-        ${box(560,180,180,65,"AC PROTECTION","Rating to be designed")}
-        ${line(500,212,560,212,"AC")}
+        <text x="180" y="49" text-anchor="middle"
+          fill="#dce8ee" font-size="11">
+          ${type.toUpperCase()} PV SYSTEM
+        </text>
+
+        ${box(40,65,280,65,"PV ARRAY",pv.toFixed(2)+" kWp")}
+        ${line(180,130,180,165,"DC")}
+        ${box(40,165,280,65,"DC PROTECTION","Rating to be designed")}
+        ${line(180,230,180,270,"DC")}
+        ${box(40,270,280,65,"INVERTER",inv.toFixed(2)+" kW")}
     `;
 
+    let nextY = 335;
+
     if (type !== "on-grid") {
-      svg += box(260,285,240,65,"BATTERY BANK",battery);
-      svg += line(380,285,380,245,"DC");
+      svg += line(180,nextY,180,nextY+40,"DC");
+      svg += box(40,nextY+40,280,65,"BATTERY BANK",battery);
+      nextY += 105;
     }
 
+    svg += line(180,nextY,180,nextY+40,"AC");
+    svg += box(40,nextY+40,280,65,"AC PROTECTION","Rating to be designed");
+    nextY += 105;
+
     if (type !== "off-grid") {
-      svg += box(560,55,180,65,"UTILITY GRID","Meter / service");
-      svg += line(650,120,650,180,"AC");
+      svg += line(180,nextY,180,nextY+40,"AC");
+      svg += box(40,nextY+40,280,65,"UTILITY GRID","Meter / service");
+      nextY += 105;
     }
 
     svg += `
-        <text x="380" y="480" text-anchor="middle"
-          fill="#dce8ee" font-size="11">
+        ${line(180,nextY,180,nextY+40,"AC")}
+        ${box(40,nextY+40,280,65,"LOAD / DISTRIBUTION","AC loads")}
+
+        <text x="180" y="770" text-anchor="middle"
+          fill="#dce8ee" font-size="10">
           CONCEPTUAL ONLY · NOT FOR INSTALLATION
         </text>
       </svg>
     `;
+
 
     $("edDiagram").innerHTML = svg;
 
