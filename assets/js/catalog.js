@@ -258,13 +258,13 @@ const catalog = [
   });
 
   function renderCatalog() {
-    const query = $("catalogSearch").value.toLowerCase().trim();
+  const query = $("catalogSearch").value.toLowerCase().replace(/\s+/g, "");
     const category = $("catalogCategory").value;
 
     const results = catalog.filter(item => {
       const text = [
         item.name, item.category, item.description
-      ].join(" ").toLowerCase();
+      ].join("").toLowerCase().replace(/\s+/g, "");
 
       return text.includes(query) &&
         (!category || item.category === category);
