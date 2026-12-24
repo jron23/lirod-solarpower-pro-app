@@ -1266,5 +1266,22 @@ select {
   word-break: break-word;
 }
 
+#supplierDirectory .supplier-company > small {
+  margin: 2px 0 !important;
+  line-height: 1.4;
+}
 
+#supplierDirectory .supplier-company {
+  padding: 14px 16px !important;
+}
+
+#supplierDirectory .supplier-reference {
+  padding: 12px 0 !important;
+  margin: 0 !important;
+}
+
+#supplierDirectory .supplier-reference p {
+  margin: 5px 0 !important;
+  line-height: 1.4;
+}
 
