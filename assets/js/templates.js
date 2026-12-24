@@ -177,4 +177,5 @@ $("tplSave").addEventListener("click", () => {
     alert("Unable to save template: " + err.message);
   }
 });
+  
 })();
