@@ -1159,5 +1159,40 @@ select {
     padding: 12px 5px;
     white-space: normal;
   }
+  /* Supplier Directory — mobile and desktop layout */
+.supplier-company {
+  display: block;
+  width: 100%;
+  padding: 20px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
 }
+
+.supplier-company > strong,
+.supplier-company > p,
+.supplier-company > small {
+  display: block;
+  margin: 8px 0;
+}
+
+.supplier-reference {
+  display: block;
+  width: 100%;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.supplier-reference p {
+  margin: 8px 0;
+  line-height: 1.5;
+}
+
+.supplier-reference small {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+}
+
+
 
