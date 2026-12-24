@@ -1193,6 +1193,61 @@ select {
   overflow-wrap: anywhere;
 }
 }
+/* Supplier Directory — final typography and spacing fix */
+#supplierDirectory .supplier-company {
+  display: block !important;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 20px !important;
+  margin: 0;
+  font-size: 14px !important;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+#supplierDirectory .supplier-company > strong {
+  display: block;
+  margin: 0 0 10px;
+  font-size: 18px !important;
+  line-height: 1.3;
+}
+
+#supplierDirectory .supplier-company > p,
+#supplierDirectory .supplier-company > small {
+  display: block;
+  margin: 6px 0;
+  font-size: 14px !important;
+  line-height: 1.5;
+}
+
+#supplierDirectory .supplier-reference {
+  display: block !important;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 16px 0 !important;
+  margin: 12px 0 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px !important;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+#supplierDirectory .supplier-reference p {
+  margin: 8px 0;
+  font-size: 14px !important;
+  line-height: 1.5;
+}
+
+#supplierDirectory .supplier-reference p strong {
+  font-size: 16px !important;
+}
+
+#supplierDirectory .supplier-reference small {
+  display: inline;
+  font-size: 13px !important;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
 
 
 
