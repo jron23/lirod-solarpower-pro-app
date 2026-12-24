@@ -113,7 +113,8 @@
     let svg = `
       <svg xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 760 500" width="100%"
-        style="min-width:620px;background:#102d3a;border-radius:12px">
+preserveAspectRatio="xMidYMid meet"
+style="display:block;width:100%;max-width:100%;height:auto;min-width:0;background:#102d3a;border-radius:12px">
         <text x="380" y="28" text-anchor="middle"
           fill="white" font-size="18" font-weight="bold">
           LIROD SOLAR POWER · ${type.toUpperCase()} PV SYSTEM
