@@ -313,7 +313,7 @@ function renderSupplierDirectory() {
         const first = items[0];
 
         return `
-          <article class="project-row">
+          <article class="supplier-company">
             <strong>${escapeHTML(name)}</strong>
             <p>${items.length} equipment reference(s)</p>
 
