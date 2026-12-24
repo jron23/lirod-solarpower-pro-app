@@ -1248,6 +1248,23 @@ select {
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
+#supplierDirectory .supplier-company > small {
+  margin: 4px 0 !important;
+}
+
+#supplierDirectory .supplier-company > br {
+  display: none;
+}
+
+#supplierDirectory .supplier-reference {
+  margin-top: 8px !important;
+}
+
+#supplierDirectory .supplier-reference small,
+#supplierDirectory .supplier-reference p {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
 
 
 
